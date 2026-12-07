@@ -11,8 +11,9 @@
 
   cliphist-rofi-img = pkgs.writeShellScriptBin "cliphist-rofi-img" ''
     #!/usr/bin/env bash
-    tmp_dir="/tmp/cliphist"
-    rm -rf "$tmp_dir"
+    cache_dir="''${XDG_RUNTIME_DIR:-/tmp}/cliphist"
+    mkdir -p "$cache_dir"
+    find "$cache_dir" -maxdepth 1 -type f -mtime +3 -delete
     if [[ -n "$ROFI_INFO" ]]; then
         echo -en "$ROFI_INFO\t" | ${pkgs.cliphist}/bin/cliphist decode | ${pkgs.wl-clipboard}/bin/wl-copy
         exit
@@ -20,16 +21,22 @@
         echo -en "$1\t" | ${pkgs.cliphist}/bin/cliphist decode | ${pkgs.wl-clipboard}/bin/wl-copy
         exit
     fi
-    mkdir -p "$tmp_dir"
-    ${pkgs.cliphist}/bin/cliphist list | ${pkgs.gawk}/bin/gawk -v tmp_dir="$tmp_dir" -v cliphist_cmd="${pkgs.cliphist}/bin/cliphist" '
-    BEGIN { FS="\t" }
+    id_cache="$cache_dir/.ids"
+    find "$cache_dir" -maxdepth 1 -type f ! -name .ids -printf '%f\n' | cut -d. -f1 | sort -u > "$id_cache"
+    ${pkgs.cliphist}/bin/cliphist list | ${pkgs.gawk}/bin/gawk -v cache_dir="$cache_dir" -v id_cache="$id_cache" -v cliphist_cmd="${pkgs.cliphist}/bin/cliphist" '
+    BEGIN {
+        FS = "\t"
+        while ((getline id < id_cache) > 0) have[id] = 1
+    }
     /^[0-9]+\s<meta http-equiv=/ { next }
     {
         id = $1
         content = $2
-        if (match($0, /^([0-9]+)\s(\[\[\s)?binary.*(jpg|jpeg|png|bmp)/, grp)) {
-            system("printf \"%s\\t\" " id " | " cliphist_cmd " decode >" tmp_dir "/" id "." grp[3])
-            printf "%s\x00icon\x1f%s/%s.%s\x1finfo\x1f%s\n", content, tmp_dir, id, grp[3], id
+        if (match($0, /^([0-9]+)\s(\[\[\s)?binary.*(jpg|jpeg|png|bmp|webp|gif)/, grp)) {
+            file = cache_dir "/" id "." grp[3]
+            if (!(id in have))
+                system("printf \"%s\\t\" " id " | " cliphist_cmd " decode >" file)
+            printf "%s\x00icon\x1f%s\x1finfo\x1f%s\n", content, file, id
         } else {
             printf "%s\x00info\x1f%s\n", content, id
         }

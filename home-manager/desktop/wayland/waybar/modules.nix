@@ -1,4 +1,9 @@
-{pkgs, ...}: let
+{pkgs, config, ...}: let
+  dunstHistory = pkgs.writeShellScript "dunst-history" ''
+    ${pkgs.dunst}/bin/dunstctl history |
+      ${pkgs.jq}/bin/jq -r '(.data[0] // [])[] | "[\(.appname.data)] \(.summary.data): \(.body.data | gsub("\n"; " "))"' |
+      ${config.programs.rofi.package}/bin/rofi -dmenu -i -p "Notifications" -wrap
+  '';
   pomodoro = pkgs.rustPlatform.buildRustPackage {
     pname = "waybar-module-pomodoro";
     version = "master";
@@ -124,6 +129,7 @@ in {
         fi
       '';
       "on-click" = "${pkgs.dunst}/bin/dunstctl set-paused toggle; ${pkgs.procps}/bin/pkill -RTMIN+8 waybar";
+      "on-click-right" = "${dunstHistory}";
       "signal" = 8;
       "interval" = 10;
     };
