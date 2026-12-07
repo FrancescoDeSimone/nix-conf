@@ -21,6 +21,7 @@
     unstable.yt-dlp
     unstable.regex-tui
     alejandra
+    omnidiff
   ];
   xdg.enable = true;
 

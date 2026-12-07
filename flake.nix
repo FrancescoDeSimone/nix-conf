@@ -99,6 +99,7 @@
       url = "github:bambanah/deemix";
       flake = true;
     };
+    omnidiff.url = "github:ivankovic/omnidiff";
   };
 
   outputs = {
@@ -108,6 +109,7 @@
     catppuccin,
     rust-overlay,
     zig-overlay,
+    omnidiff,
     microvm,
     ...
   } @ inputs: let
