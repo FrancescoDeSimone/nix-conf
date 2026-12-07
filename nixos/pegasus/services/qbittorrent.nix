@@ -64,6 +64,10 @@
     QBIT_URL="http://127.0.0.1:${toString config.my.services.qbittorrent.port}"
     SONARR_URL="http://127.0.0.1:${toString config.my.services.sonarr.port}"
     SONARR_CONFIG="${config.services.sonarr.dataDir}/config.xml"
+    RADARR_URL="http://127.0.0.1:${toString config.my.services.radarr.port}"
+    RADARR_CONFIG="${config.services.radarr.dataDir}/config.xml"
+    LIDARR_URL="http://127.0.0.1:${toString config.my.services.lidarr.port}"
+    LIDARR_CONFIG="${config.services.lidarr.dataDir}/config.xml"
     QBIT_SECRET_FILE=${config.age.secrets."qbittorrent-api".path}
     QBIT_DEFAULT_USER=${lib.escapeShellArg qbuser}
     NOTIFY=${telegramNotifyScript}
@@ -72,9 +76,30 @@
 
     lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
 
+    # Torrents added by the *arr stack (Sonarr/Radarr/Lidarr categories)
+    # must contain media: video for Sonarr/Radarr, audio for Lidarr.
+    # Everything else there (archives, executables, disc images, fake
+    # "sample" bundles) is junk. Torrents in any other category (manual
+    # downloads) are never touched.
+    is_arr_category() {
+      case "$(lower "$1")" in
+        *sonarr* | *radarr* | *lidarr*) return 0 ;;
+        *) return 1 ;;
+      esac
+    }
+
+    is_audio_category() {
+      case "$(lower "$1")" in
+        *lidarr*) return 0 ;;
+        *) return 1 ;;
+      esac
+    }
+
+    # Fallback when the files API is unavailable: an arr torrent whose
+    # name/content path is an archive or executable is junk.
     is_junk_path() {
       case "$(lower "$1")" in
-        *.exe | *.iso | *.7z) return 0 ;;
+        *.exe | *.iso | *.7z | *.zip | *.rar) return 0 ;;
         *) return 1 ;;
       esac
     }
@@ -179,25 +204,31 @@
       esac
     done
 
-    # name or content path ends with .exe/.iso/.7z
+    # Fast path: arr torrent whose name or content path ends with an
+    # archive/executable extension (case-insensitive).
     junk_by_name=0
-    if is_junk_path "$torrent_name" || is_junk_path "$content_path"; then
+    if is_arr_category "$category" \
+      && { is_junk_path "$torrent_name" || is_junk_path "$content_path"; }; then
       junk_by_name=1
     fi
 
     is_junk="$junk_by_name"
 
-    if [ "$junk_by_name" -eq 0 ] && [ -n "$HASH" ] && ensure_qbit_auth; then
+    if [ "$junk_by_name" -eq 0 ] && is_arr_category "$category" \
+      && [ -n "$HASH" ] && ensure_qbit_auth; then
       files_json="$(qbit_curl --max-time 10 \
         "$QBIT_URL/api/v2/torrents/files?hash=$HASH" || true)"
       if [ -n "$files_json" ] \
         && printf '%s' "$files_json" | jq -e 'type == "array"' >/dev/null 2>&1; then
         total="$(printf '%s' "$files_json" | jq -r 'length')"
-        has_junk="$(printf '%s' "$files_json" \
-          | jq -r '[.[] | select(.name | test("\\.(exe|iso|7z)$"; "i"))] | length')"
-        has_video="$(printf '%s' "$files_json" \
-          | jq -r '[.[] | select(.name | test("\\.(mkv|mp4|avi|mov|m4v|ts|m2ts|wmv|flv|webm)$"; "i"))] | length')"
-        if [ "$total" -gt 0 ] && [ "$has_video" -eq 0 ] && [ "$has_junk" -gt 0 ]; then
+        if is_audio_category "$category"; then
+          has_media="$(printf '%s' "$files_json" \
+            | jq -r '[.[] | select(.name | test("\\.(flac|mp3|m4a|aac|ogg|opus|wav|alac|wv|ape|aiff|aif|dsf|dff|mpc|m4b)$"; "i"))] | length')"
+        else
+          has_media="$(printf '%s' "$files_json" \
+            | jq -r '[.[] | select(.name | test("\\.(mkv|mp4|avi|mov|m4v|ts|m2ts|wmv|flv|webm|mpg|mpeg|vob)$"; "i"))] | length')"
+        fi
+        if [ "$total" -gt 0 ] && [ "$has_media" -eq 0 ]; then
           is_junk=1
         fi
       fi
@@ -209,7 +240,7 @@
       exec "$NOTIFY" "$torrent_name" "$content_path" "$category" "$display_id"
     fi
 
-    printf '%s\n' "qbittorrent-on-finished: junk .exe/.iso/.7z detected, cleaning up: $torrent_name (hash=''${HASH:-none})" >&2
+    printf '%s\n' "qbittorrent-on-finished: junk release in arr category '$category' (no media files), cleaning up: $torrent_name (hash=''${HASH:-none})" >&2
 
     delete_hashes="$HASH"
     if [ -z "$delete_hashes" ] && ensure_qbit_auth; then
@@ -240,33 +271,47 @@
         || printf '%s\n' "qbittorrent-on-finished: could not rm $content_path" >&2
     fi
 
-    if [ -r "$SONARR_CONFIG" ]; then
-      apikey="$(sed -n 's:.*<ApiKey>\([^<]*\)</ApiKey>.*:\1:p' "$SONARR_CONFIG" | head -n 1)"
-      if [ -n "$apikey" ]; then
-        queue_json="$(curl --silent --show-error --max-time 10 \
-          --header "X-Api-Key: $apikey" \
-          "$SONARR_URL/api/v3/queue?page=1&pageSize=200&includeUnknownSeriesItems=true" || true)"
-        if [ -n "$queue_json" ] \
-          && printf '%s' "$queue_json" | jq -e '.records | type == "array"' >/dev/null 2>&1; then
-          queue_ids="$(printf '%s' "$queue_json" | jq -r \
-            --arg h "$HASH" --arg n "$torrent_name" \
-            '[.records[] | select(.title == $n or (($h != "") and ((.downloadId // "") != "") and ((.downloadId // "") | test("^" + $h + "$"; "i")))) | .id] | .[]' \
-            2>/dev/null || true)"
-          for qid in $queue_ids; do
-            curl --silent --show-error --max-time 10 --request DELETE \
-              --header "X-Api-Key: $apikey" \
-              "$SONARR_URL/api/v3/queue/$qid?removeFromClient=true&blocklist=true" >/dev/null \
-              || printf '%s\n' "qbittorrent-on-finished: Sonarr queue delete failed for id $qid" >&2
-          done
-        else
-          printf '%s\n' "qbittorrent-on-finished: Sonarr queue fetch failed, skipping blacklist" >&2
-        fi
-      else
-        printf '%s\n' "qbittorrent-on-finished: no Sonarr ApiKey in $SONARR_CONFIG, skipping blacklist" >&2
+    # Remove the release from the matching *arr queue and blocklist it so
+    # it is not grabbed again. Sonarr/Radarr speak API v3, Lidarr v1; the
+    # "include unknown items" query parameter also differs per app.
+    arr_cleanup() {
+      arr_name="$1"
+      arr_url="$2"
+      arr_config="$3"
+      arr_api="$4"
+      arr_unknown_param="$5"
+      if [ ! -r "$arr_config" ]; then
+        log "$arr_name config not readable ($arr_config), skipping blacklist"
+        return 0
       fi
-    else
-      printf '%s\n' "qbittorrent-on-finished: Sonarr config not readable ($SONARR_CONFIG), skipping blacklist" >&2
-    fi
+      apikey="$(sed -n 's:.*<ApiKey>\([^<]*\)</ApiKey>.*:\1:p' "$arr_config" | head -n 1)"
+      if [ -z "$apikey" ]; then
+        log "no $arr_name ApiKey in $arr_config, skipping blacklist"
+        return 0
+      fi
+      queue_json="$(curl --silent --show-error --max-time 10 \
+        --header "X-Api-Key: $apikey" \
+        "$arr_url/api/$arr_api/queue?page=1&pageSize=200&$arr_unknown_param=true" || true)"
+      if [ -z "$queue_json" ] \
+        || ! printf '%s' "$queue_json" | jq -e '.records | type == "array"' >/dev/null 2>&1; then
+        log "$arr_name queue fetch failed, skipping blacklist"
+        return 0
+      fi
+      queue_ids="$(printf '%s' "$queue_json" | jq -r \
+        --arg h "$HASH" --arg n "$torrent_name" \
+        '[.records[] | select(.title == $n or (($h != "") and ((.downloadId // "") != "") and ((.downloadId // "") | test("^" + $h + "$"; "i")))) | .id] | .[]' \
+        2>/dev/null || true)"
+      for qid in $queue_ids; do
+        curl --silent --show-error --max-time 10 --request DELETE \
+          --header "X-Api-Key: $apikey" \
+          "$arr_url/api/$arr_api/queue/$qid?removeFromClient=true&blocklist=true" >/dev/null \
+          || log "$arr_name queue delete failed for id $qid"
+      done
+    }
+
+    arr_cleanup sonarr "$SONARR_URL" "$SONARR_CONFIG" v3 includeUnknownSeriesItems
+    arr_cleanup radarr "$RADARR_URL" "$RADARR_CONFIG" v3 includeUnknownMovieItems
+    arr_cleanup lidarr "$LIDARR_URL" "$LIDARR_CONFIG" v1 includeUnknownArtistItems
 
     exit 0
   '';
@@ -318,85 +363,7 @@ in {
       };
 
       BitTorrent = {
-        ExcludedFileNamesEnabled = true;
         Session = {
-          ExcludedFileNames = lib.concatStringsSep ", " [
-            "*.lnk"
-            "*.zipx"
-            "*sample.mkv"
-            "*sample.avi"
-            "*sample.mp4"
-            "*.py"
-            "*.vbs"
-            "*.html"
-            "*.php"
-            "*.torrent"
-            "*.exe"
-            "*.bat"
-            "*.cmd"
-            "*.com"
-            "*.cpl"
-            "*.dll"
-            "*.js"
-            "*.jse"
-            "*.msi"
-            "*.msp"
-            "*.pif"
-            "*.scr"
-            "*.vbe"
-            "*.wsf"
-            "*.wsh"
-            "*.hta"
-            "*.reg"
-            "*.inf"
-            "*.ps1"
-            "*.ps2"
-            "*.psm1"
-            "*.psd1"
-            "*.sh"
-            "*.apk"
-            "*.app"
-            "*.ipa"
-            "*.iso"
-            "*.7z"
-            "*.jar"
-            "*.bin"
-            "*.tmp"
-            "*.vb"
-            "*.vxd"
-            "*.ocx"
-            "*.drv"
-            "*.sys"
-            "*.scf"
-            "*.ade"
-            "*.adp"
-            "*.bas"
-            "*.chm"
-            "*.crt"
-            "*.hlp"
-            "*.ins"
-            "*.isp"
-            "*.key"
-            "*.mda"
-            "*.mdb"
-            "*.mdt"
-            "*.mdw"
-            "*.mdz"
-            "*.potm"
-            "*.potx"
-            "*.ppam"
-            "*.ppsx"
-            "*.pptm"
-            "*.sldm"
-            "*.sldx"
-            "*.xlam"
-            "*.xlsb"
-            "*.xlsm"
-            "*.xltm"
-            "*.nsh"
-            "*.mht"
-            "*.mhtml"
-          ];
           BandwidthSchedulerEnabled = true;
           AlternativeGlobalDLSpeedLimit = 102400;
           AlternativeGlobalUPSpeedLimit = 102400;
