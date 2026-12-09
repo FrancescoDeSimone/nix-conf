@@ -53,6 +53,18 @@ in {
 
     package = mkPackageOption pkgs "opennutrition" {};
 
+    toolsPackage = mkPackageOption pkgs "opennutrition-tools" {};
+
+    seedBundledFoods = mkOption {
+      type = types.bool;
+      default = true;
+      description = ''
+        Seed the bundled USDA Foundation foods and supplement labels on the
+        first boot, when the food tables are still empty. Safe to leave on:
+        the job skips itself once any food exists.
+      '';
+    };
+
     dataDir = mkOption {
       type = types.path;
       default = "/var/lib/opennutrition";
@@ -153,6 +165,38 @@ in {
         #type database      DBuser          auth-method
         host  opennutrition opennutrition   127.0.0.1/32  trust
       '';
+    };
+
+    systemd.services.opennutrition-seed = mkIf cfg.seedBundledFoods {
+      description = "Seed openNutrition bundled foods (first boot only)";
+      wantedBy = ["multi-user.target"];
+      before = ["opennutrition.service"];
+      after = ["network-online.target" "postgresql.service"];
+      wants = ["network-online.target"];
+      requires = ["postgresql.service"];
+
+      environment = {
+        DATABASE_URL = cfg.databaseUrl;
+      };
+
+      # 0 = run the seed, 1 = skip. A missing table means migrations have not
+      # run yet, so the seed runs and migrates first.
+      serviceConfig = {
+        Type = "oneshot";
+        ExecCondition = pkgs.writeShellScript "opennutrition-seed-check" ''
+          n=$(${pkgs.postgresql_17}/bin/psql '${cfg.databaseUrl}' -tAc \
+            'select (select count(*) from foods) + (select count(*) from supplements)' 2>/dev/null || true)
+          [ -z "$n" ] || [ "$n" -eq 0 ]
+        '';
+        ExecStart = "${cfg.toolsPackage}/bin/opennutrition-seed";
+
+        DynamicUser = true;
+        NoNewPrivileges = true;
+        PrivateTmp = true;
+        ProtectSystem = "strict";
+        ProtectHome = true;
+        PrivateDevices = true;
+      };
     };
 
     systemd.services.opennutrition = {
