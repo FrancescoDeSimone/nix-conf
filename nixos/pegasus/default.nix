@@ -89,6 +89,10 @@
       group = "speedtest-tracker";
       mode = "0400";
     };
+    "nimbo-smtp" = {
+      file = ../../secrets/nimbo-smtp.age;
+      mode = "0400";
+    };
   };
 
   systemd = {

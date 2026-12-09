@@ -88,7 +88,8 @@ in {
   environment.etc."headscale/acl.hujson".text = ''
     {
       "tagOwners": {
-        "tag:subnet-router": ["personal@"]
+        "tag:subnet-router": ["personal@"],
+        "tag:nimbo": ["personal@"]
       },
       "acls": [
         {
@@ -101,6 +102,16 @@ in {
           "src": ["ema@"],
           "dst": [
             "autogroup:internet:*",
+            "100.64.0.1:53",
+          ]
+        },
+        {
+          // The Nimbo container plus the tailnet resolver that Headscale pushes
+          // to clients. Not pegasus shell, not the LAN, not another node.
+          "action": "accept",
+          "src": ["vincenzo@"],
+          "dst": [
+            "tag:nimbo:22,5432,8080,8081",
             "100.64.0.1:53",
           ]
         }

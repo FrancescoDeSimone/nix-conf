@@ -30,4 +30,5 @@ in {
   "owntracks-ingest.age".publicKeys = keys;
   "grafana-secret-key.age".publicKeys = keys;
   "speedtest-admin.age".publicKeys = keys;
+  "nimbo-smtp.age".publicKeys = keys;
 }

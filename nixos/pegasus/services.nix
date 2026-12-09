@@ -40,6 +40,7 @@
     ./services/ytdl-bot.nix
     ./services/deemix.nix
     ./services/deemix-arr.nix
+    ./services/nimbo.nix
   ];
 
   services = {

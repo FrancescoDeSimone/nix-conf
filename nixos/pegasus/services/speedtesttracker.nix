@@ -1,6 +1,7 @@
 {
   config,
   private,
+  pkgs,
   ...
 }: let
   domain = "speedtracker.${private.nginx.internalDomain}";
@@ -68,6 +69,25 @@ in {
       API_MAX_RESULTS = 500;
     };
   };
+
+  # A stale Laravel package manifest (bootstrap/cache/packages.php, which the
+  # package symlinks into the data dir) survives a version bump: it still lists
+  # the providers of the previous release's vendor tree, and the app then
+  # boots with a class the new release no longer ships — every request a 500
+  # ("Class Saloon\Laravel\SaloonServiceProvider not found" after
+  # 1.14.1 → 1.15.1, which dropped the dependency). The module's setup service
+  # regenerates the manifest, but it is restarted through the restartTriggers
+  # mechanism, which runs before the new unit files are loaded — so it can
+  # still run the previous release's artisan against the previous vendor tree.
+  # Dropping the manifest when the pool starts lets Laravel rebuild it from the
+  # current vendor tree, with no ordering to get wrong.
+  # An absolute path: the pool unit carries a minimal PATH, and NixOS has no
+  # /usr/bin/rm — a bare "rm" fails the unit with status=203/EXEC. (No comment
+  # inside the string: systemd does not parse comments, it would try to run
+  # the first word of it.)
+  systemd.services.phpfpm-speedtest-tracker.serviceConfig.ExecStartPre = ''
+    ${pkgs.coreutils}/bin/rm -f ${dataDir}/cache/packages.php ${dataDir}/cache/services.php
+  '';
 
   services.nginx.virtualHosts."speedtracker-internal" = {
     listen = [{addr = "127.0.0.1"; port = internalPort;}];
