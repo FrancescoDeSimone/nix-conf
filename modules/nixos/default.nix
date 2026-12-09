@@ -6,4 +6,5 @@
   deemix = import ./deemix;
   deemix-arr = import ./deemix-arr;
   opengym = import ./opengym;
+  openNutrition = import ./openNutrition;
 }

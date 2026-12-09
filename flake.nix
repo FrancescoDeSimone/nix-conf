@@ -85,7 +85,11 @@
       flake = false;
     };
     opengym = {
-      url = "github:DuarteSantos8/openGym/v1.4.1";
+      url = "github:DuarteSantos8/openGym/v1.4.6";
+      flake = false;
+    };
+    openNutrition = {
+      url = "github:DuarteSantos8/openNutrition/v0.3.2";
       flake = false;
     };
     # TypeType downloader is source-built; the server/token/web bundles come

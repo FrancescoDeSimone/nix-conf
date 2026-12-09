@@ -1,17 +1,15 @@
 {
   config,
   private,
-  ... }:
-let
-  inherit (config.my.services.openNutrition) enable dataDir nginxHost;
-in {
-  imports = [
-    ../modules/nixos/openNutrition
-  ];
+  ...
+}: {
+  imports = [../../../modules/nixos/openNutrition];
 
-  services.opennutrition = {
-    enable = enable;
-    # nginx host defaults to nutrition.<internalDomain> if not set
-    nginxHost = nginxHost;
+  my.services.openNutrition = {
+    enable = true;
+    trustProxy = true;
+    # Public host: only the first account and invite codes can register.
+    registrationOpen = false;
+    integrationOrigins = "https://opengym.${private.nginx.domain}";
   };
 }

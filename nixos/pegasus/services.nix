@@ -26,6 +26,7 @@
     ./services/ollama.nix
     ./services/9router.nix
     ./services/opengym.nix
+    ./services/openNutrition.nix
     ./services/karakeep.nix
     ./services/flaresolverr.nix
     ./services/speedtesttracker.nix

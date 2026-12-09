@@ -924,7 +924,10 @@ in {
             extraConfig =
               mkVhostConfig {
                 csp = defaultAppCsp;
-                rules = defaultAppRules;
+                # No rateLimitRules: the PWA loads ~40 chunks on cold start and the
+                # service worker precaches them, so burst=50 returns 429 and boot
+                # dies with "Could not load /assets/index-*.js".
+                rules = sharedAppRules;
               }
               + ''
                 # Progress photos are uploaded through /api.
@@ -961,6 +964,31 @@ in {
           };
 
           "headscale.${domain}" = mkHeadscaleVhost {public = true;};
+
+          "opennutrition.${domain}" = mkVhost {
+            public = true;
+            extraConfig =
+              mkVhostConfig {
+                csp = defaultAppCsp;
+                # No rateLimitRules: Next.js loads dozens of chunks on cold
+                # start and the service worker warms them; burst=50 → 429.
+                rules = sharedAppRules;
+              }
+              + ''
+                # Retained meal photos are uploaded through the API.
+                client_max_body_size 25M;
+              '';
+            locations = {
+              "/" = mkProxyLocation {
+                upstream = "http://127.0.0.1:${toString config.my.services.openNutrition.port}";
+                extraConfig = ''
+                  proxy_intercept_errors off;
+                  proxy_read_timeout 300s;
+                  proxy_send_timeout 300s;
+                '';
+              };
+            };
+          };
 
           # --- Internal TLS vhosts ---
           "adguard.${internalDomain}" = mkTailnetProxyVhost {

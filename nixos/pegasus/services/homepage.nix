@@ -115,6 +115,18 @@
       description = "Remote cloud workspace";
       icon = "mdi-cloud-outline";
     };
+    opengym = {
+      name = "openGym";
+      group = "Daily";
+      description = "Gym and body-weight tracking";
+      icon = "mdi-dumbbell";
+    };
+    opennutrition = {
+      name = "openNutrition";
+      group = "Daily";
+      description = "Nutrition, supplements and body weight";
+      icon = "mdi-food-apple-outline";
+    };
     olivetin = {
       name = "OliveTin";
       group = "Utilities";
@@ -236,6 +248,8 @@
   extraHosts = [
     "opencloud.${private.nginx.domain}"
     "typetype.${private.nginx.domain}"
+    "opengym.${private.nginx.domain}"
+    "opennutrition.${private.nginx.domain}"
   ];
 
   serviceHostnames =

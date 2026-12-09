@@ -820,19 +820,36 @@
         "type": "github"
       }
     },
-    "opengym": {
+    "openNutrition": {
       "flake": false,
       "locked": {
-        "lastModified": 1791649161,
-        "narHash": "sha256-666vHSvUy/eyKEgBaLkh7tb4k1U9LfI6BzhoZ7V5BuI=",
+        "lastModified": 1796753242,
+        "narHash": "sha256-3ZPCtvfoCCCw2X2tZOfIWYSxhNp4rCE9guYh6P1N2Mk=",
         "owner": "DuarteSantos8",
-        "repo": "openGym",
-        "rev": "464355ef43d4c8f8a4e0bb6db9c2af7f240593b5",
+        "repo": "openNutrition",
+        "rev": "d49f618c8efbb402d0a45ade8a5e682c1caa5e6a",
         "type": "github"
       },
       "original": {
         "owner": "DuarteSantos8",
-        "ref": "v1.4.1",
+        "ref": "v0.3.2",
+        "repo": "openNutrition",
+        "type": "github"
+      }
+    },
+    "opengym": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796043091,
+        "narHash": "sha256-3Gz9rRiIs0+n/50KBcPR8QYo+kGSwEw+uOG6wNshvnE=",
+        "owner": "DuarteSantos8",
+        "repo": "openGym",
+        "rev": "97f0c91925106f505838e22e7cdc9ce49a323deb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DuarteSantos8",
+        "ref": "v1.4.6",
         "repo": "openGym",
         "type": "github"
       }
@@ -950,6 +967,7 @@
         "nixpkgs-android": "nixpkgs-android",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "omnidiff": "omnidiff",
+        "openNutrition": "openNutrition",
         "opengym": "opengym",
         "p5aint": "p5aint",
         "pass-securid": "pass-securid",
