@@ -8,10 +8,10 @@
   rootfs = mkTypetypeImageRootfs {
     name = "typetype-token-image";
     imageName = "ghcr.io/typetype-video/typetype-token";
-    # TypeType 1.13.2: regenerate with the skopeo inspect command in
+    # TypeType 1.22.0: regenerate with the skopeo inspect command in
     # pkgs/typetype-rootfs.nix.
-    imageDigest = "sha256:f1d9d022490b7ebbc6e5dc06f0b24692939bcd43e08d8084b0ffe51c2f94ab22";
-    sha256 = "sha256-739exjcXfquaRXA6j2Bv7JRM2o/EXx+ycHC5ftt6fPI=";
+    imageDigest = "sha256:b08dcbb00f40d64177a90910ac83bfe8ce496f71dd786ad506d2ca1fa2e7de36";
+    sha256 = "sha256-qGfVG5rudOoecCJi5dBpoHaLUi9F352HHn4JOssftI8=";
     # The writable-bind target (<image>/.cache, see passthru.image below):
     # it has to pre-exist in the store output because nspawn cannot create it
     # once /nix/store is mounted read-only in the container.
@@ -20,7 +20,7 @@
 in
   stdenvNoCC.mkDerivation {
     pname = "typetype-token";
-    version = "1.13.2";
+    version = "1.22.0";
 
     dontUnpack = true;
 

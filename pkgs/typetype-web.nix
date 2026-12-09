@@ -8,15 +8,15 @@
   rootfs = mkTypetypeImageRootfs {
     name = "typetype-web-image";
     imageName = "ghcr.io/typetype-video/typetype";
-    # TypeType 1.13.2: regenerate with the skopeo inspect command in
+    # TypeType 1.22.0: regenerate with the skopeo inspect command in
     # pkgs/typetype-rootfs.nix.
-    imageDigest = "sha256:8a4a817df0a2418f2b83ad367a2fa6ea2f62075a221d50d2e888f90eb892f63a";
-    sha256 = "sha256-niUOnGfzB6NeK0adBo7q/jLzuHB0EE+onDbpgWo9Qw4=";
+    imageDigest = "sha256:b2161d6b226cb197faf935ce27287e203cffb44e43150d851d1f61d52d34c563";
+    sha256 = "sha256-rW6T4FbRrl8hsPofWOanhqurGFv1vuSstHf5IvaYOu4=";
   };
 in
   stdenvNoCC.mkDerivation {
     pname = "typetype-web";
-    version = "1.13.2";
+    version = "1.22.0";
 
     dontUnpack = true;
 
