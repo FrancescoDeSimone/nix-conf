@@ -86,5 +86,6 @@ in {
     deemix-arr = mkService 6596;
     opengym = mkService 8094;
     openNutrition = mkService 8095;
+    medikeep = mkService 8096;
   };
 }

@@ -104,6 +104,10 @@
       flake = true;
     };
     omnidiff.url = "github:ivankovic/omnidiff";
+    medikeep = {
+      url = "github:afairgiant/MediKeep/v0.75.0";
+      flake = false;
+    };
   };
 
   outputs = {

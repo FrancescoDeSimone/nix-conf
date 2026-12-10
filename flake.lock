@@ -419,6 +419,23 @@
         "type": "github"
       }
     },
+    "medikeep": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795202348,
+        "narHash": "sha256-EBSPP2OgNcsV4n0Pr/bagfrVszb4UthaYbQL96vp0Cw=",
+        "owner": "afairgiant",
+        "repo": "MediKeep",
+        "rev": "6a1f1424f58d66006266338d47eb21cda1d9ac58",
+        "type": "github"
+      },
+      "original": {
+        "owner": "afairgiant",
+        "ref": "v0.75.0",
+        "repo": "MediKeep",
+        "type": "github"
+      }
+    },
     "microvm": {
       "inputs": {
         "nixpkgs": [
@@ -959,6 +976,7 @@
         "jaro": "jaro",
         "kickstart-nvim": "kickstart-nvim",
         "lidarr-youtube-downloader": "lidarr-youtube-downloader",
+        "medikeep": "medikeep",
         "microvm": "microvm",
         "nix-amd-ai": "nix-amd-ai",
         "nix-on-droid": "nix-on-droid",

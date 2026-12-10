@@ -2,6 +2,7 @@
   config,
   pkgs,
   private,
+  nginxLib,
   ...
 }: let
   medikeepPort = config.my.services.medikeep.port;
@@ -67,5 +68,11 @@ in {
 
       system.stateVersion = "25.11";
     };
+  };
+
+  services.nginx.virtualHosts."medikeep.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
+    upstream = "http://${localAddress}:${toString medikeepPort}/";
+    vhostConfig = nginxLib.largeTransferVhostConfig;
+    tls = nginxLib.internalDomain;
   };
 }

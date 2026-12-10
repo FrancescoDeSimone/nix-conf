@@ -128,6 +128,12 @@
       description = "Nutrition, supplements and body weight";
       icon = "mdi-food-apple-outline";
     };
+    medikeep = {
+      name = "MediKeep";
+      group = "Daily";
+      description = "Personal medical records";
+      icon = "mdi-medical-bag";
+    };
     olivetin = {
       name = "OliveTin";
       group = "Utilities";
@@ -251,6 +257,7 @@
     "typetype.${private.nginx.domain}"
     "opengym.${private.nginx.domain}"
     "opennutrition.${private.nginx.domain}"
+    "medikeep.${private.nginx.internalDomain}"
   ];
 
   serviceHostnames =

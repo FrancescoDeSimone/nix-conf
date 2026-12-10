@@ -5,6 +5,11 @@
   inputs,
   ...
 }: let
+  medikeepFrontend = pkgs.callPackage ./medikeep-frontend.nix {inherit inputs;};
+  healthrecordBridge = pkgs.python3Packages.callPackage ./healthrecord-bridge.nix {
+    inherit (pkgs) fetchurl lib;
+  };
+
   basePackages = {
     "13ft" = pkgs.callPackage ./13ft.nix {inherit inputs;};
     clipvault = pkgs.callPackage ./clipvault.nix {inherit inputs;};
@@ -19,6 +24,13 @@
     opengym-frontend = pkgs.callPackage ./opengym-frontend.nix {inherit inputs;};
     opennutrition = pkgs.callPackage ./opennutrition.nix {inherit inputs;};
     opennutrition-tools = pkgs.callPackage ./opennutrition-tools.nix {inherit inputs;};
+    medikeep-frontend = medikeepFrontend;
+    healthrecord-bridge = healthrecordBridge;
+    medikeep = pkgs.callPackage ./medikeep.nix {
+      medikeep-frontend = medikeepFrontend;
+      healthrecord-bridge = healthrecordBridge;
+      inherit inputs;
+    };
     deemix-arr = pkgs.callPackage ./deemix-arr.nix {};
     deemix-cli = inputs.deemix.packages.${pkgs.stdenv.hostPlatform.system}.cli;
     omnidiff = inputs.omnidiff.packages.${pkgs.stdenv.hostPlatform.system}.default;
