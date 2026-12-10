@@ -113,7 +113,6 @@
     catppuccin,
     rust-overlay,
     zig-overlay,
-    omnidiff,
     microvm,
     ...
   } @ inputs: let
