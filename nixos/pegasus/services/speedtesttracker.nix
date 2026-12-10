@@ -124,6 +124,7 @@ in {
 
   systemd.tmpfiles.rules = [
     "r ${dataDir}/.env"
+    "d ${dataDir}/cache 0700 speedtest-tracker speedtest-tracker -"
     "f ${dataDir}/database/database.sqlite 0640 speedtest-tracker speedtest-tracker -"
   ];
 
