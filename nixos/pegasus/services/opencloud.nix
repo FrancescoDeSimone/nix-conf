@@ -159,7 +159,10 @@ in {
           serverPasswordFile = "/run/duplicati-password";
         };
 
-      systemd.services.duplicati.preStart = "chmod 700 /var/lib/duplicati";
+      systemd.services.duplicati = {
+        preStart = "chmod 700 /var/lib/duplicati";
+        serviceConfig.StateDirectoryMode = "0700";
+      };
 
       networking.firewall = {
         enable = true;
