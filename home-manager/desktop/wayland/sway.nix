@@ -167,6 +167,39 @@
       ipc.command(f"[con_id={master_leaf.id}] focus")
     '';
 
+  focus-toggle =
+    pkgs.writers.writePython3Bin "sway-focus-toggle"
+    {
+      libraries = [pkgs.python3Packages.i3ipc];
+      flakeIgnore = ["E302" "E305" "E501" "E701"];
+    } ''
+      import sys
+      from i3ipc import Connection
+      def get_active_leaf(node):
+          if not node.nodes:
+              return node
+          if node.focus:
+              child = next((n for n in node.nodes if n.id == node.focus[0]), None)
+              if child:
+                  return get_active_leaf(child)
+          return node
+      def is_descendant_of(node, ancestor):
+          current = node
+          while current:
+              if current.id == ancestor.id:
+                  return True
+              current = current.parent
+          return False
+      ipc = Connection()
+      focused = ipc.get_tree().find_focused()
+      if not focused: sys.exit(0)
+      ws = focused.workspace()
+      if not ws or len(ws.nodes) < 2: sys.exit(0)
+      master, stack = ws.nodes[0], ws.nodes[1]
+      target = get_active_leaf(stack) if is_descendant_of(focused, master) else get_active_leaf(master)
+      ipc.command(f"[con_id={target.id}] focus")
+    '';
+
   swap-master =
     pkgs.writers.writePython3Bin "sway-swap-master"
     {
@@ -445,6 +478,7 @@ in {
           "Mod4+Alt_L+r" = "mode resize";
           "Mod4+Escape" = "exec ${config.programs.sway-easyfocus.package}/bin/sway-easyfocus";
           "Mod4+Tab" = "exec ${config.programs.swayr.package}/bin/swayr switch-window";
+          "Alt+Tab" = "exec ${focus-toggle}/bin/sway-focus-toggle";
           "--release XF86AudioRaiseVolume" = "exec ${config.services.swayosd.package}/bin/swayosd-client --output-volume raise --max-volume 120";
           "--release XF86AudioLowerVolume" = "exec ${config.services.swayosd.package}/bin/swayosd-client --output-volume lower --max-volume 120";
           "--release XF86AudioMute" = "exec ${config.services.swayosd.package}/bin/swayosd-client --output-volume mute-toggle";
