@@ -1,4 +1,8 @@
-{config, nginxLib, ...}: let
+{
+  config,
+  nginxLib,
+  ...
+}: let
   pdfUiAnubisUpstream = "http://unix:${config.services.anubis.instances."pdf-ui".settings.BIND}";
 in {
   services.stirling-pdf = {

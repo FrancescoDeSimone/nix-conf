@@ -1,4 +1,8 @@
-{config, nginxLib, ...}: let
+{
+  config,
+  nginxLib,
+  ...
+}: let
   gitUiAnubisUpstream = "http://unix:${config.services.anubis.instances."git-ui".settings.BIND}";
   gitUpstream = "http://192.168.200.11:${toString config.my.services.git.port}";
 in {

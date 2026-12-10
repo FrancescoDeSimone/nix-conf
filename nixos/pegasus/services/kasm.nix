@@ -1,4 +1,9 @@
-{pkgs, lib, nginxLib, ...}: let
+{
+  pkgs,
+  lib,
+  nginxLib,
+  ...
+}: let
   # Verify the Kasm VM's TLS certificate once its CA is dropped in secrets/kasm-ca.pem
   kasmTlsVerifyConfig = lib.optionalString (builtins.pathExists ../../../secrets/kasm-ca.pem) ''
     proxy_ssl_verify on;

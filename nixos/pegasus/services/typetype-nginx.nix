@@ -16,17 +16,17 @@
       extraConfig =
         nginxLib.largeTransferTimeouts
         + ''
-        client_max_body_size 2g;
+          client_max_body_size 2g;
 
-        gzip on;
-        gzip_static on;
-        gzip_vary on;
-        gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+          gzip on;
+          gzip_static on;
+          gzip_vary on;
+          gzip_types text/plain text/css application/javascript application/json image/svg+xml;
 
-        # The API owns its responses (SPA fallback + JSON errors),
-        # so no proxy error interception.
-        proxy_intercept_errors off;
-      '';
+          # The API owns its responses (SPA fallback + JSON errors),
+          # so no proxy error interception.
+          proxy_intercept_errors off;
+        '';
       # No rateLimitRules: playback and downloads flood requests like
       # jellyfin (same rationale as jellyfinVhostConfig).
       rules = nginxLib.hiddenPathRules + nginxLib.probeExtensionRules + nginxLib.defaultRobotsRules + nginxLib.scannerBlockRules;

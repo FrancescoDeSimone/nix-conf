@@ -61,29 +61,30 @@ in {
     privateNetwork = true;
     inherit hostAddress localAddress;
 
-    bindMounts = {
-      "/var/lib/opencloud" = {
-        hostPath =
-          if builtins.pathExists "/nextcloud/opencloud"
-          then "/nextcloud/opencloud"
-          else stateDir;
-        isReadOnly = false;
+    bindMounts =
+      {
+        "/var/lib/opencloud" = {
+          hostPath =
+            if builtins.pathExists "/nextcloud/opencloud"
+            then "/nextcloud/opencloud"
+            else stateDir;
+          isReadOnly = false;
+        };
+      }
+      // lib.optionalAttrs duplicatiPasswordExists {
+        "/run/duplicati-password" = {
+          hostPath = config.age.secrets."duplicati-password".path;
+          isReadOnly = true;
+        };
+      }
+      // {
+        # Nextcloud archive: stays mounted read-only until every value has
+        # been migrated to OpenCloud and Phonetrack history exported.
+        "/nextcloud" = {
+          hostPath = "/nextcloud";
+          isReadOnly = true;
+        };
       };
-    }
-    // lib.optionalAttrs duplicatiPasswordExists {
-      "/run/duplicati-password" = {
-        hostPath = config.age.secrets."duplicati-password".path;
-        isReadOnly = true;
-      };
-    }
-    // {
-      # Nextcloud archive: stays mounted read-only until every value has
-      # been migrated to OpenCloud and Phonetrack history exported.
-      "/nextcloud" = {
-        hostPath = "/nextcloud";
-        isReadOnly = true;
-      };
-    };
 
     config = {
       config,

@@ -1,4 +1,8 @@
-{config, nginxLib, ...}: {
+{
+  config,
+  nginxLib,
+  ...
+}: {
   services.seerr = {
     enable = true;
     port = config.my.services.seerr.port;

@@ -1,4 +1,8 @@
-{config, nginxLib, ...}: {
+{
+  config,
+  nginxLib,
+  ...
+}: {
   services.filebrowser = {
     enable = true;
     user = "root";

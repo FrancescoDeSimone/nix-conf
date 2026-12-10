@@ -72,9 +72,9 @@ in {
         runHook preInstall
         python3 ${unpackScript} "${image}" "$out"
         ${lib.concatMapStrings (dir: ''
-          mkdir -p "$out/${dir}"
-        '')
-        extraDirs}
+            mkdir -p "$out/${dir}"
+          '')
+          extraDirs}
         runHook postInstall
       '';
     };

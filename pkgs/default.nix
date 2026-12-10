@@ -22,7 +22,10 @@
     deemix-arr = pkgs.callPackage ./deemix-arr.nix {};
     deemix-cli = inputs.deemix.packages.${pkgs.stdenv.hostPlatform.system}.cli;
     omnidiff = inputs.omnidiff.packages.${pkgs.stdenv.hostPlatform.system}.default;
-    typetype-downloader = pkgs.callPackage ./typetype-downloader.nix {go_1_27 = pkgs.go_1_27; inherit inputs;};
+    typetype-downloader = pkgs.callPackage ./typetype-downloader.nix {
+      go_1_27 = pkgs.go_1_27;
+      inherit inputs;
+    };
     typetype-server = pkgs.callPackage ./typetype-server.nix {};
     typetype-token = pkgs.callPackage ./typetype-token.nix {};
     typetype-web = pkgs.callPackage ./typetype-web.nix {};

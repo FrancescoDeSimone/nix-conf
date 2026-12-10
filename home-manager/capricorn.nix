@@ -44,7 +44,6 @@
     esac
     ${pkgs.swayosd}/bin/swayosd-client --kbd-brightness raise
   '';
-
 in {
   imports = [
     ./desktop/default.nix

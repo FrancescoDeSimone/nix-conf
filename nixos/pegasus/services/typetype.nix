@@ -51,10 +51,7 @@ in {
       isReadOnly = false;
     };
 
-    config = {
-      pkgs,
-      ...
-    }: let
+    config = {pkgs, ...}: let
       secrets = "${stateDir}/secrets";
     in {
       users.groups.typetype-runtime = {};
@@ -339,25 +336,26 @@ in {
         after = ["typetype-secrets.service"];
         before = ["typetype-server.service" "typetype-downloader.service"];
         wantedBy = ["multi-user.target"];
-        environment = token.browserEnv
-        // {
-          DISPLAY = ":99";
-          NODE_ENV = "production";
-          TYPE_TYPE_BUILD_VERSION = "1.22.0";
-          TYPE_TYPE_BUILD_REVISION = "9fd556419906c887314e9cafcced046399e194a7";
-          TYPE_TYPE_BUILD_TIME = "2026-12-08T12:25:45Z";
-          YOUTUBE_REMOTE_LOGIN_ENABLED = "false";
-          YOUTUBE_REMOTE_LOGIN_INTERNAL_TOKEN_FILE = "${secrets}/youtube_remote_login_internal_token";
-          YOUTUBE_REMOTE_LOGIN_CALLBACK_ORIGIN = "http://127.0.0.1:${toString serverPort}";
-          YOUTUBE_REMOTE_LOGIN_MAX_SESSIONS = "2";
-          YOUTUBE_REMOTE_LOGIN_FRAME_FPS = "10";
-          YOUTUBE_REMOTE_LOGIN_MAX_FRAME_BYTES = "524288";
-          YOUTUBE_REMOTE_LOGIN_HEADLESS = "false";
-          YOUTUBE_REMOTE_LOGIN_DISABLE_AUTOMATION_CONTROLLED = "true";
-          YOUTUBE_OUTBOUND_PROXY_URL = "";
-          HOME = "/var/lib/typetype-token";
-          XDG_CACHE_HOME = "/var/lib/typetype-token/.cache";
-        };
+        environment =
+          token.browserEnv
+          // {
+            DISPLAY = ":99";
+            NODE_ENV = "production";
+            TYPE_TYPE_BUILD_VERSION = "1.22.0";
+            TYPE_TYPE_BUILD_REVISION = "9fd556419906c887314e9cafcced046399e194a7";
+            TYPE_TYPE_BUILD_TIME = "2026-12-08T12:25:45Z";
+            YOUTUBE_REMOTE_LOGIN_ENABLED = "false";
+            YOUTUBE_REMOTE_LOGIN_INTERNAL_TOKEN_FILE = "${secrets}/youtube_remote_login_internal_token";
+            YOUTUBE_REMOTE_LOGIN_CALLBACK_ORIGIN = "http://127.0.0.1:${toString serverPort}";
+            YOUTUBE_REMOTE_LOGIN_MAX_SESSIONS = "2";
+            YOUTUBE_REMOTE_LOGIN_FRAME_FPS = "10";
+            YOUTUBE_REMOTE_LOGIN_MAX_FRAME_BYTES = "524288";
+            YOUTUBE_REMOTE_LOGIN_HEADLESS = "false";
+            YOUTUBE_REMOTE_LOGIN_DISABLE_AUTOMATION_CONTROLLED = "true";
+            YOUTUBE_OUTBOUND_PROXY_URL = "";
+            HOME = "/var/lib/typetype-token";
+            XDG_CACHE_HOME = "/var/lib/typetype-token/.cache";
+          };
         serviceConfig = {
           WorkingDirectory = "${token}/apps/token";
           ExecStart = "${

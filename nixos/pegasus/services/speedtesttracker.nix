@@ -91,7 +91,12 @@ in {
   '';
 
   services.nginx.virtualHosts."speedtracker-internal" = {
-    listen = [{addr = "127.0.0.1"; port = internalPort;}];
+    listen = [
+      {
+        addr = "127.0.0.1";
+        port = internalPort;
+      }
+    ];
     root = "${config.services.speedtest-tracker.package}/public";
     locations = {
       "/" = {

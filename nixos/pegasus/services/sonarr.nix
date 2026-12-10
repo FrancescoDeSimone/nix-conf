@@ -1,4 +1,8 @@
-{config, nginxLib, ...}: {
+{
+  config,
+  nginxLib,
+  ...
+}: {
   services.sonarr = {
     enable = true;
     openFirewall = false;

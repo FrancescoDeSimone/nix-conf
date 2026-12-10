@@ -164,7 +164,6 @@ in {
             rejectSSL = true;
             extraConfig = "return 444;";
           };
-
         };
     };
   };

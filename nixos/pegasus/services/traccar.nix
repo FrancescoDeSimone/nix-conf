@@ -7,7 +7,6 @@
   owntracksPort = config.my.services.owntracks.port;
   hostAddress = "192.168.101.10";
   localAddress = "192.168.101.11";
-
 in {
   networking.nat = {
     enable = true;
@@ -22,7 +21,6 @@ in {
     inherit hostAddress localAddress;
 
     config = {pkgs, ...}: {
-
       services.postgresql = {
         package = pkgs.postgresql_17;
         enable = true;

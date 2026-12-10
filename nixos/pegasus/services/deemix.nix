@@ -1,4 +1,8 @@
-{config, nginxLib, ...}: {
+{
+  config,
+  nginxLib,
+  ...
+}: {
   imports = [../../../modules/nixos/deemix];
 
   my.services.deemix = {

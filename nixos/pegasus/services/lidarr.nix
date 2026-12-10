@@ -1,4 +1,8 @@
-{config, nginxLib, ...}: {
+{
+  config,
+  nginxLib,
+  ...
+}: {
   services.lidarr = {
     enable = true;
     openFirewall = false;
