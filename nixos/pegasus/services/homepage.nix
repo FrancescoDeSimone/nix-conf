@@ -3,6 +3,7 @@
   config,
   private,
   lib,
+  nginxLib,
   ...
 }: let
   provider = private.nginx.provider;
@@ -499,5 +500,11 @@ in {
         }
       }
     '';
+  };
+
+  services.nginx.virtualHosts."homepage.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
+    upstream = "http://127.0.0.1:${toString config.my.services.homepage.port}/";
+    vhostConfig = nginxLib.defaultAppVhostConfig;
+    tls = nginxLib.internalDomain;
   };
 }

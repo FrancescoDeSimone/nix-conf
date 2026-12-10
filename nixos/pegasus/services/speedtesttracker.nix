@@ -2,6 +2,7 @@
   config,
   private,
   pkgs,
+  nginxLib,
   ...
 }: let
   domain = "speedtracker.${private.nginx.internalDomain}";
@@ -118,4 +119,15 @@ in {
     "r ${dataDir}/.env"
     "f ${dataDir}/database/database.sqlite 0640 speedtest-tracker speedtest-tracker -"
   ];
+
+  services.nginx.virtualHosts."speedtracker.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
+    upstream = "http://127.0.0.1:${toString config.my.services.speedtest-tracker.port}/";
+    vhostConfig = nginxLib.largeTransferVhostConfig;
+    locationExtraConfig = ''
+      proxy_buffer_size 16k;
+      proxy_buffers 8 16k;
+      proxy_busy_buffers_size 32k;
+    '';
+    tls = nginxLib.internalDomain;
+  };
 }

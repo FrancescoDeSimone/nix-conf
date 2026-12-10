@@ -1,4 +1,4 @@
-{config, ...}: {
+{config, nginxLib, ...}: {
   imports = [../../../modules/nixos/deemix];
 
   my.services.deemix = {
@@ -8,5 +8,15 @@
     host = "127.0.0.1";
     singleUser = true;
     arlFile = config.age.secrets."deemix-arl".path;
+  };
+
+  services.nginx.virtualHosts."deemix.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
+    upstream = "http://127.0.0.1:${toString config.my.services.deemix.port}/";
+    vhostConfig = nginxLib.mkVhostConfig {
+      csp = null;
+      rules = nginxLib.defaultAppRules;
+    };
+    websockets = true;
+    tls = nginxLib.internalDomain;
   };
 }

@@ -1,6 +1,7 @@
 {
   config,
   pkgs,
+  nginxLib,
   ...
 }: let
   traccarPort = config.my.services.traccar.port;
@@ -69,5 +70,29 @@ in {
 
       system.stateVersion = "25.11";
     };
+  };
+
+  services.nginx.virtualHosts."owntracks.${nginxLib.domain}" = nginxLib.mkVhost {
+    public = true;
+    extraConfig = nginxLib.mkVhostConfig {
+      extraConfig = ''
+        # The ingest locations (the random path IS the shared token;
+        # anything else 404s) come from the agenix-decrypted snippet —
+        # see the note at the top of this file.
+        include ${config.age.secrets."owntracks-ingest".path};
+      '';
+      rules =
+        nginxLib.hiddenPathRules
+        + nginxLib.probeExtensionRules
+        + nginxLib.cloudRobotsRules
+        + nginxLib.scannerBlockRules;
+    };
+  };
+
+  services.nginx.virtualHosts."traccar.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
+    upstream = "http://192.168.101.11:${toString config.my.services.traccar.port}/";
+    vhostConfig = nginxLib.defaultAppVhostConfig;
+    websockets = true;
+    tls = nginxLib.internalDomain;
   };
 }

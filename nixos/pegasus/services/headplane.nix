@@ -1,6 +1,7 @@
 {
   config,
   pkgs,
+  nginxLib,
   ...
 }: let
   headplaneDataPath = "/var/lib/headplane";
@@ -39,4 +40,18 @@ in {
       exit 1
     fi
   '';
+
+  services.nginx.virtualHosts."headplane.${nginxLib.internalDomain}" = nginxLib.mkVhost {
+    accessPolicy = nginxLib.tailnetOnlyAccess;
+    extraConfig = nginxLib.defaultAppVhostConfig;
+    tls = nginxLib.internalDomain;
+    locations = {
+      "= /" = {
+        return = "302 /admin/";
+      };
+      "/" = nginxLib.mkProxyLocation {
+        upstream = "http://127.0.0.1:${toString config.my.services.headplane.port}/";
+      };
+    };
+  };
 }

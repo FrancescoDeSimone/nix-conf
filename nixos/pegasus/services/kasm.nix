@@ -1,4 +1,11 @@
-{pkgs, ...}: {
+{pkgs, lib, nginxLib, ...}: let
+  # Verify the Kasm VM's TLS certificate once its CA is dropped in secrets/kasm-ca.pem
+  kasmTlsVerifyConfig = lib.optionalString (builtins.pathExists ../../../secrets/kasm-ca.pem) ''
+    proxy_ssl_verify on;
+    proxy_ssl_trusted_certificate ${../../../secrets/kasm-ca.pem};
+    proxy_ssl_verify_depth 2;
+  '';
+in {
   systemd.tmpfiles.rules = [
     "d /data/kasm 0775 microvm kvm -"
   ];
@@ -87,4 +94,20 @@
   systemd.services."microvm-tap-interfaces@kasmweb".serviceConfig.ExecStartPost = [
     "${pkgs.iproute2}/bin/ip addr replace 192.168.120.10/24 dev tap-kasmweb"
   ];
+
+  services.nginx.virtualHosts."kasm.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
+    upstream = "https://192.168.120.11/";
+    vhostConfig = nginxLib.largeTransferVhostConfig;
+    websockets = true;
+    locationExtraConfig = ''
+      proxy_ssl_server_name on;
+      proxy_ssl_name 192.168.120.11;
+      ${kasmTlsVerifyConfig}
+      proxy_buffering off;
+      proxy_request_buffering off;
+      proxy_read_timeout 3600s;
+      proxy_send_timeout 3600s;
+    '';
+    tls = nginxLib.internalDomain;
+  };
 }

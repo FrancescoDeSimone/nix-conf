@@ -2,6 +2,7 @@
   config,
   lib,
   private,
+  nginxLib,
   ...
 }: let
   port = config.my.services.microbin.port;
@@ -138,6 +139,24 @@ in {
 
       networking.resolvconf.enable = false;
       environment.etc."resolv.conf".text = "nameserver 8.8.8.8";
+    };
+  };
+
+  services.nginx.virtualHosts."paste.${nginxLib.domain}" = nginxLib.mkVhost {
+    public = true;
+    extraConfig = nginxLib.mkVhostConfig {
+      csp = nginxLib.defaultAppCsp;
+      extraConfig = nginxLib.largeTransferTimeouts;
+      rules = nginxLib.defaultAppRules;
+    };
+    locations = nginxLib.mkAnubisUiLocations {
+      anubisUpstream = "http://unix:${config.services.anubis.instances."microbin-ui".settings.BIND}";
+      rootExtraConfig = ''
+        client_max_body_size 70M;
+        # Let MicroBin serve its own errors: 404 here means "paste not found /
+        # expired", not "vhost missing" (same rationale as the jellyfin vhost).
+        proxy_intercept_errors off;
+      '';
     };
   };
 }

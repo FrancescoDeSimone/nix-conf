@@ -3,6 +3,7 @@
   private,
   pkgs,
   lib,
+  nginxLib,
   ...
 }: let
   telegramContactPointScript = pkgs.writeShellScript "grafana-telegram-setup" ''
@@ -567,4 +568,14 @@ in {
   systemd.services.grafana.preStart = lib.mkAfter ''
     ${telegramContactPointScript}
   '';
+
+  services.nginx.virtualHosts."grafana.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
+    upstream = "http://127.0.0.1:${toString config.my.services.grafana.port}/";
+    vhostConfig = nginxLib.defaultAppVhostConfig;
+    websockets = true;
+    locationExtraConfig = ''
+      proxy_intercept_errors off;
+    '';
+    tls = nginxLib.internalDomain;
+  };
 }

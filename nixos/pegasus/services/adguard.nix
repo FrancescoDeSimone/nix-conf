@@ -2,6 +2,7 @@
   config,
   private,
   pkgs,
+  nginxLib,
   ...
 }: let
   pegasusLanIp = "192.168.188.53";
@@ -171,5 +172,18 @@ in {
       ip  saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } udp dport 53 accept
       ip6 saddr fc00::/7 udp dport 53 accept
     '';
+  };
+
+  services.nginx.virtualHosts."adguard.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
+    upstream = "http://127.0.0.1:${toString config.my.services.adguard.port}/";
+    vhostConfig = nginxLib.largeTransferVhostConfig;
+    websockets = true;
+    tls = nginxLib.internalDomain;
+  };
+
+  services.nginx.virtualHosts."adguard-exporter.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
+    upstream = "http://127.0.0.1:${toString config.my.services.adguard.exporter}/metrics";
+    vhostConfig = nginxLib.largeTransferVhostConfig;
+    tls = nginxLib.internalDomain;
   };
 }

@@ -12,6 +12,7 @@
     ./services/opencloud.nix
     ./services/traccar.nix
     ./services/typetype.nix
+    ./services/nginx-lib.nix
     ./services/nginx.nix
     ./services/prowlarr.nix
     ./services/olivetin.nix

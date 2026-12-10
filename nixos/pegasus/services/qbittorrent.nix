@@ -3,6 +3,7 @@
   private,
   config,
   pkgs,
+  nginxLib,
   ...
 }: let
   qbuser = private.qb.user;
@@ -388,4 +389,14 @@ in {
     group = "thinkcentre";
   };
   users.groups.thinkcentre = {};
+
+  services.nginx.virtualHosts."qbittorrent.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
+    upstream = "http://127.0.0.1:${toString config.my.services.qui.port}/";
+    vhostConfig = nginxLib.largeTransferVhostConfig;
+    websockets = true;
+    locationExtraConfig = ''
+      proxy_intercept_errors off;
+    '';
+    tls = nginxLib.internalDomain;
+  };
 }

@@ -1,4 +1,27 @@
-{pkgs, ...}: {
+{
+  config,
+  pkgs,
+  nginxLib,
+  ...
+}: let
+  jellyfinUpstream = "http://127.0.0.1:${toString config.my.services.jellyfin.port}";
+  jellyfinVhostConfig = nginxLib.mkVhostConfig {
+    csp = nginxLib.mediaAppCsp;
+    extraConfig = ''
+      client_max_body_size 20M;
+
+      # Long timeout for streaming responses to slow-but-alive clients
+      send_timeout 3600s;
+
+      # Disable error interception so Jellyfin controls its own responses
+      proxy_intercept_errors off;
+    '';
+    # No rateLimitRules: the web client floods dozens of chunk requests
+    # on load and Jellyfin has its own brute-force protection.
+    rules = nginxLib.hiddenPathRules + nginxLib.probeExtensionRules + nginxLib.defaultRobotsRules + nginxLib.scannerBlockRules;
+  };
+  jellyfinProxyConfig = nginxLib.mkStreamingProxyConfig {connectTimeout = "10s";};
+in {
   services.jellyfin = {
     enable = true;
     openFirewall = false;
@@ -14,6 +37,25 @@
           runHook postInstall
         '';
       });
+    };
+  };
+
+  services.nginx.virtualHosts = {
+    "jellyfin.${nginxLib.domain}" = nginxLib.mkProxyVhost {
+      public = true;
+      upstream = jellyfinUpstream;
+      vhostConfig = jellyfinVhostConfig;
+      websockets = true;
+      locationExtraConfig = jellyfinProxyConfig;
+      http2 = false;
+    };
+    "jellyfin.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
+      upstream = "${jellyfinUpstream}/";
+      vhostConfig = jellyfinVhostConfig;
+      websockets = true;
+      locationExtraConfig = jellyfinProxyConfig;
+      tls = nginxLib.internalDomain;
+      http2 = false;
     };
   };
 }

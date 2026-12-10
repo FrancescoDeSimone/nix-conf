@@ -1,4 +1,7 @@
-{config, ...}: {
+{config, nginxLib, ...}: let
+  gitUiAnubisUpstream = "http://unix:${config.services.anubis.instances."git-ui".settings.BIND}";
+  gitUpstream = "http://192.168.200.11:${toString config.my.services.git.port}";
+in {
   catppuccin.gitea = {
     enable = true;
     flavor = "mocha";
@@ -93,5 +96,37 @@
       networking.resolvconf.enable = false;
       environment.etc."resolv.conf".text = "nameserver 8.8.8.8";
     };
+  };
+
+  services.nginx.virtualHosts."git.${nginxLib.domain}" = nginxLib.mkVhost {
+    public = true;
+    extraConfig = nginxLib.largeTransferVhostConfig;
+    locations = {
+      # Keep Git smart HTTP, LFS and API traffic unchallenged so CLI clients keep working.
+      "^~ /.within.website/" = nginxLib.mkProxyLocation {upstream = gitUiAnubisUpstream;};
+      "^~ /.well-known/" = nginxLib.mkProxyLocation {upstream = gitUpstream;};
+      "^~ /api/" = nginxLib.mkProxyLocation {upstream = gitUpstream;};
+      "^~ /v2/" = nginxLib.mkProxyLocation {upstream = gitUpstream;};
+      # Login endpoints: throttle credential stuffing (exact match beats ^~ /api/ and /)
+      "= /api/v1/users/signin" = nginxLib.mkProxyLocation {
+        upstream = gitUpstream;
+        extraConfig = "limit_req zone=login burst=10 nodelay;";
+      };
+      "= /user/login" = nginxLib.mkProxyLocation {
+        upstream = gitUiAnubisUpstream;
+        extraConfig = "limit_req zone=login burst=10 nodelay;";
+      };
+      "~ \\.git/(info/refs|git-upload-pack|git-receive-pack)$" = nginxLib.mkProxyLocation {
+        upstream = gitUpstream;
+      };
+      "~ \\.git/info/lfs/" = nginxLib.mkProxyLocation {upstream = gitUpstream;};
+      "/" = nginxLib.mkProxyLocation {upstream = gitUiAnubisUpstream;};
+    };
+  };
+
+  services.nginx.virtualHosts."git.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
+    upstream = "http://192.168.200.11:${toString config.my.services.git.port}/";
+    vhostConfig = nginxLib.largeTransferVhostConfig;
+    tls = nginxLib.internalDomain;
   };
 }

@@ -2,6 +2,7 @@
   config,
   lib,
   private,
+  nginxLib,
   ...
 }: let
   pegasusLanIp = "192.168.188.53";
@@ -143,4 +144,20 @@ in {
   #     ],
   #   }
   # '';
+
+  services.nginx.virtualHosts."headscale.${nginxLib.domain}" = nginxLib.mkProxyVhost {
+    public = true;
+    upstream = "http://127.0.0.1:${toString config.my.services.headscale.port}";
+    vhostConfig = nginxLib.mkVhostConfig {rules = nginxLib.defaultAppRules;};
+    websockets = true;
+    locationExtraConfig = nginxLib.mkStreamingProxyConfig {};
+  };
+
+  services.nginx.virtualHosts."headscale.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
+    upstream = "http://127.0.0.1:${toString config.my.services.headscale.port}";
+    vhostConfig = nginxLib.mkVhostConfig {rules = nginxLib.defaultAppRules;};
+    websockets = true;
+    locationExtraConfig = nginxLib.mkStreamingProxyConfig {};
+    tls = nginxLib.internalDomain;
+  };
 }

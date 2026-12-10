@@ -3,6 +3,7 @@
   lib,
   pkgs,
   private,
+  nginxLib,
   ...
 }: let
   domain = private.nginx.domain;
@@ -338,5 +339,11 @@ in {
           yamlContent
       ))
     ];
+  };
+
+  services.nginx.virtualHosts."prometheus.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
+    upstream = "http://127.0.0.1:${toString config.my.services.prometheus.port}/";
+    vhostConfig = nginxLib.largeTransferVhostConfig;
+    tls = nginxLib.internalDomain;
   };
 }

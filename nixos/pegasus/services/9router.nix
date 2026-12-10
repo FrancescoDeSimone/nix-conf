@@ -2,6 +2,7 @@
   config,
   pkgs,
   inputs,
+  nginxLib,
   ...
 }: let
   hostPkgs = pkgs;
@@ -164,5 +165,18 @@ in {
 
       system.stateVersion = "25.11";
     };
+  };
+
+  services.nginx.virtualHosts."9router.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
+    upstream = "http://192.168.105.11:${toString config.my.services._9router.port}/";
+    vhostConfig = nginxLib.defaultAppVhostConfig;
+    websockets = true;
+    # Completions stream as SSE and multimodal prompts carry images.
+    locationExtraConfig =
+      ''
+        client_max_body_size 50m;
+      ''
+      + nginxLib.mkStreamingProxyConfig {};
+    tls = nginxLib.internalDomain;
   };
 }

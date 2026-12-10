@@ -3,9 +3,11 @@
   private,
   pkgs,
   lib,
+  nginxLib,
   ...
 }: let
   opencloudPort = config.my.services.opencloud.port;
+  opencloudUpstream = "https://192.168.103.11:${toString opencloudPort}/";
   hostAddress = "192.168.103.10";
   localAddress = "192.168.103.11";
   stateDir = "/var/lib/opencloud";
@@ -246,5 +248,48 @@ in {
 
       system.stateVersion = "25.11";
     };
+  };
+
+  services.nginx.virtualHosts."opencloud.${nginxLib.domain}" = nginxLib.mkVhost {
+    public = true;
+    extraConfig = nginxLib.mkVhostConfig {
+      extraConfig =
+        nginxLib.largeTransferTimeouts
+        + ''
+          client_max_body_size 10G;
+          proxy_request_buffering off;
+        '';
+      rules =
+        nginxLib.hiddenPathRules
+        + nginxLib.scannerBlockRules
+        + nginxLib.cloudRobotsRules
+        + nginxLib.rateLimitRules;
+    };
+    locations = {
+      # The container presents a self-signed cert; nginx is the only
+      # HTTP client that reaches it.
+      "/" = nginxLib.mkProxyLocation {
+        upstream = opencloudUpstream;
+        websockets = true;
+        extraConfig = ''
+          proxy_ssl_verify off;
+          proxy_ssl_server_name on;
+        '';
+      };
+      # Importer companion (uppy): canonical URL is public, so the
+      # importer app pulls from anywhere.
+      "= /companion" = {return = "301 /companion/";};
+      "/companion/" = nginxLib.mkProxyLocation {
+        upstream = "http://192.168.103.11:3020/companion/";
+        websockets = true;
+      };
+    };
+  };
+
+  services.nginx.virtualHosts."duplicati.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
+    upstream = "http://192.168.103.11:${toString duplicatiPort}/";
+    vhostConfig = nginxLib.defaultAppVhostConfig;
+    websockets = true;
+    tls = nginxLib.internalDomain;
   };
 }

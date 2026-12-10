@@ -3,6 +3,7 @@
   lib,
   private,
   pkgs,
+  nginxLib,
   ...
 }: let
   serverPort = config.my.services.typetype.port;
@@ -21,6 +22,8 @@
 
   publicDomain = "typetype.${private.nginx.domain}";
 in {
+  imports = [./typetype-nginx.nix];
+
   networking.nat = {
     enable = true;
     internalInterfaces = ["ve-typetype"];

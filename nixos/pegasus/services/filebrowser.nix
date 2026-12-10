@@ -1,4 +1,4 @@
-{config, ...}: {
+{config, nginxLib, ...}: {
   services.filebrowser = {
     enable = true;
     user = "root";
@@ -9,5 +9,11 @@
       port = config.my.services.filebrowser.port;
     };
     openFirewall = false;
+  };
+
+  services.nginx.virtualHosts."filebrowser.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
+    upstream = "http://127.0.0.1:${toString config.my.services.filebrowser.port}/";
+    vhostConfig = nginxLib.defaultAppVhostConfig;
+    tls = nginxLib.internalDomain;
   };
 }
