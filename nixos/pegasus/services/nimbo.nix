@@ -48,7 +48,8 @@ in {
     domain = "*.ghostiny.${domain}";
     dnsProvider = provider;
     dnsResolver = "1.1.1.1:53";
-    dnsPropagationCheck = true;
+    dnsAuthoritativePropagationCheck = true;
+    dnsRecursivePropagationCheck = true;
     environmentFile = config.age.secrets.provider.path;
     group = "nginx";
   };

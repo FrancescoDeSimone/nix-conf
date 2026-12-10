@@ -13,6 +13,7 @@
   stateDir = "/var/lib/opencloud";
   duplicatiPort = config.my.services.duplicati.port;
   duplicatiPasswordExists = builtins.pathExists ../../../secrets/duplicati-password.age;
+  hostPkgs = pkgs;
   webApps = {
     pastebin = pkgs.fetchzip {
       url = "https://github.com/opencloud-eu/web-extensions/releases/download/pastebin-v2.1.0/pastebin-2.1.0.zip";
@@ -96,6 +97,8 @@ in {
       usesGeneratedConfig = (cfg.settings.opencloud or {}) == {};
       adminPasswordFile = "${cfg.stateDir}/bootstrap-admin-password";
     in {
+      nixpkgs.config.permittedInsecurePackages = ["garage-1.3.1"];
+
       networking.hosts = {
         # Hairpin the canonical URL through host nginx (443), so OIDC
         # discovery, token verification and companion self-calls inside the
@@ -105,6 +108,7 @@ in {
 
       services.opencloud = {
         enable = true;
+        package = hostPkgs.opencloud;
         address = "0.0.0.0";
         port = opencloudPort;
         # Canonical public URL: config.json, the OIDC issuer and web client

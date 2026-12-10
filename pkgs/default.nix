@@ -12,6 +12,7 @@
 
   basePackages = {
     "13ft" = pkgs.callPackage ./13ft.nix {inherit inputs;};
+    rofi-pass-wayland = pkgs.callPackage ./rofi-pass.nix {backend = "wayland";};
     clipvault = pkgs.callPackage ./clipvault.nix {inherit inputs;};
     jaro = pkgs.callPackage ./jaro.nix {inherit inputs;};
     adguard-exporter = pkgs.callPackage ./adguard-exporter.nix {inherit inputs;};

@@ -51,7 +51,7 @@
     openssh.enable = true;
     smartd.enable = true;
     logrotate.enable = false;
-    journald.extraConfig = "Storage=volatile";
-    journald.forwardToSyslog = false;
+    journald.settings.Journal.Storage = "volatile";
+    journald.settings.Journal.ForwardToSyslog = false;
   };
 }

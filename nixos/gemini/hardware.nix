@@ -45,7 +45,6 @@
     };
 
     initrd = {
-      systemd.enable = true;
       availableKernelModules = ["nvme" "xhci_pci" "usb_storage" "sd_mod" "tpm_tis"];
     };
 

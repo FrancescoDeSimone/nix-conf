@@ -54,6 +54,7 @@ in {
     config = {pkgs, ...}: let
       secrets = "${stateDir}/secrets";
     in {
+      nixpkgs.config.permittedInsecurePackages = ["garage-1.3.1"];
       users.groups.typetype-runtime = {};
       programs.nix-ld.enable = lib.mkForce false;
       # The Debian-based token image's binaries (bun, Playwright Chromium)
@@ -212,7 +213,7 @@ in {
 
       services.garage = {
         enable = true;
-        package = pkgs.garage;
+        package = pkgs.garage_1;
         environmentFile = "${secrets}/garage.env";
         settings = {
           replication_factor = 1;
@@ -245,7 +246,7 @@ in {
           # Unit PATHs inside the container may lack coreutils/grep; make the
           # helpers explicit so the wait loop never depends on defaults.
           PATH="${pkgs.coreutils}/bin:${pkgs.gnugrep}/bin:$PATH"
-          g="${pkgs.garage}/bin/garage"
+          g="${pkgs.garage_1}/bin/garage"
           # Semantic: the CLI needs the RPC secret in its environment.
           # Plain sourcing does not export, so flip on set -a around both
           # environment files.
@@ -367,7 +368,7 @@ in {
                 mkdir -p /tmp/.X11-unix
                 chmod 1777 /tmp/.X11-unix
               fi
-              ${pkgs.xorg.xvfb}/bin/Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp -ac >/var/lib/typetype-token/xvfb.log 2>&1 &
+              ${pkgs.xvfb}/bin/Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp -ac >/var/lib/typetype-token/xvfb.log 2>&1 &
               xvfb_pid=$!
               attempt=0
               while [ ! -S "/tmp/.X11-unix/X99" ]; do

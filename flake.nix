@@ -1,9 +1,9 @@
 {
   inputs = {
     # Core
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     # Secrets & Hardware
@@ -16,7 +16,7 @@
     # Aesthetics & Modules
     headplane.url = "github:tale/headplane";
     headplane.inputs.nixpkgs.follows = "nixpkgs";
-    catppuccin.url = "github:catppuccin/nix/release-26.05";
+    catppuccin.url = "github:catppuccin/nix/release-26.11";
     kickstart-nvim = {
       url = "github:FrancescoDeSimone/kickstart.nvim";
       flake = false;
@@ -161,6 +161,7 @@
               nixpkgs.overlays = allOverlays;
               nixpkgs.config.allowUnfree = true;
               nixpkgs.config.permittedInsecurePackages = [
+                "garage-1.3.1"
                 "pnpm-9.15.9"
               ];
             }
@@ -231,6 +232,7 @@
             self.nixosConfigurations.gemini.config.system.build.toplevel
           ];
           networking.hostName = lib.mkForce "gemini-iso";
+          system.stateVersion = "26.11";
           boot.supportedFilesystems = lib.mkForce ["vfat" "ext4" "ntfs" "cifs"];
           services.openssh.enable = true;
           services.openssh.settings.PermitRootLogin = "yes";

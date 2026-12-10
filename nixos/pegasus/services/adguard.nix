@@ -64,10 +64,8 @@ in {
     # while everything declared here is enforced.
     mutableSettings = true;
 
-    host = "0.0.0.0";
-    port = uiPort;
-
     settings = {
+      http.address = "0.0.0.0:${toString uiPort}";
       filters = blocklistFilters;
       dns = {
         ratelimit = 0;

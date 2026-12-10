@@ -21,8 +21,8 @@ in
 
     pnpmDeps = fetchPnpmDeps {
       inherit (finalAttrs) pname version src;
-      fetcherVersion = 3;
-      hash = "sha256-cII+oonLD3pHg7OziqYAuyzOoleC21LCbCTY2a0rcCk=";
+      fetcherVersion = 4;
+      hash = "sha256-Lnfb67y+ov/heFiCg3EtpHNbDji5HKUaEbOx97i9iK0=";
     };
 
     nativeBuildInputs = [

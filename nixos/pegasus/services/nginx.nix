@@ -16,7 +16,8 @@ in {
       dnsProvider = provider;
       group = "nginx";
       dnsResolver = "1.1.1.1:53";
-      dnsPropagationCheck = true;
+      dnsAuthoritativePropagationCheck = true;
+      dnsRecursivePropagationCheck = true;
       environmentFile = config.age.secrets.provider.path;
     };
     certs.${internalDomain} = {
@@ -24,7 +25,8 @@ in {
       dnsProvider = provider;
       group = "nginx";
       dnsResolver = "1.1.1.1:53";
-      dnsPropagationCheck = true;
+      dnsAuthoritativePropagationCheck = true;
+      dnsRecursivePropagationCheck = true;
       environmentFile = config.age.secrets.provider.path;
     };
   };
