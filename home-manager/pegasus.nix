@@ -2,6 +2,10 @@
   # You can import other home-manager modules here
   imports = [./cli/default.nix];
 
+  catppuccin.enable = true;
+  catppuccin.autoEnable = true;
+  catppuccin.flavor = "mocha";
+
   home = {
     username = "thinkcentre";
     homeDirectory = "/home/thinkcentre";

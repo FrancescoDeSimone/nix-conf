@@ -36,6 +36,9 @@
   };
   networking.networkmanager.enable = lib.mkDefault true;
 
+  catppuccin.enable = true;
+  catppuccin.autoEnable = true;
+
   programs.nix-ld = {
     enable = true;
     libraries = with pkgs; [
