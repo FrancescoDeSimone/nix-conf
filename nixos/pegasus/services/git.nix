@@ -42,6 +42,11 @@ in {
       }
     ];
 
+    bindMounts."/var/lib/gitea/repositories" = {
+      hostPath = "/data/git/gitea/repositories";
+      isReadOnly = false;
+    };
+
     config = {pkgs, ...}: {
       services.postgresql = {
         enable = true;
