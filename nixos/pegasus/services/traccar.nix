@@ -1,5 +1,6 @@
 {
   config,
+  pkgs,
   nginxLib,
   ...
 }: let
@@ -7,6 +8,7 @@
   owntracksPort = config.my.services.owntracks.port;
   hostAddress = "192.168.101.10";
   localAddress = "192.168.101.11";
+  hostPkgs = pkgs;
 in {
   networking.nat = {
     enable = true;
@@ -40,6 +42,7 @@ in {
 
       services.traccar = {
         enable = true;
+        package = hostPkgs.traccar;
         settings = {
           database = {
             driver = "org.postgresql.Driver";

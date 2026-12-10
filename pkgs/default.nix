@@ -39,6 +39,7 @@
       inherit inputs;
     };
     typetype-server = pkgs.callPackage ./typetype-server.nix {};
+    traccar = pkgs.callPackage ./traccar.nix {};
     typetype-token = pkgs.callPackage ./typetype-token.nix {};
     typetype-web = pkgs.callPackage ./typetype-web.nix {};
   };
