@@ -77,7 +77,8 @@
     }
     {
       name = "opencloud";
-      url = "http://192.168.103.11:${toString config.my.services.opencloud.port}";
+      url = "https://192.168.103.11:${toString config.my.services.opencloud.port}";
+      module = "https_2xx";
     }
     {
       name = "traccar";
@@ -90,6 +91,75 @@
     {
       name = "ollama";
       url = "http://127.0.0.1:${toString config.my.services.ollama.port}";
+    }
+    {
+      name = "prometheus";
+      url = "http://127.0.0.1:${toString config.my.services.prometheus.port}/-/ready";
+    }
+    {
+      name = "loki";
+      url = "http://127.0.0.1:${toString config.my.services.loki.port}/ready";
+    }
+    {
+      name = "node-exporter";
+      url = "http://127.0.0.1:${toString config.my.services.node-exporter.port}/metrics";
+    }
+    {
+      name = "blackbox-exporter";
+      url = "http://127.0.0.1:${toString config.my.services.blackbox-exporter.port}/metrics";
+    }
+    {
+      name = "headplane";
+      url = "http://127.0.0.1:${toString config.my.services.headplane.port}";
+    }
+    {
+      name = "olivetin";
+      url = "http://127.0.0.1:${toString config.my.services.olivetin.port}";
+    }
+    {
+      name = "flaresolverr";
+      url = "http://127.0.0.1:${toString config.my.services.flaresolverr.port}";
+    }
+    {
+      name = "opengym";
+      url = "http://127.0.0.1:${toString config.my.services.opengym.port}";
+    }
+    {
+      name = "openNutrition";
+      url = "http://127.0.0.1:${toString config.my.services.openNutrition.port}";
+    }
+    {
+      name = "deemix";
+      url = "http://127.0.0.1:${toString config.my.services.deemix.port}";
+    }
+    {
+      name = "deemix-arr";
+      url = "http://127.0.0.1:${toString config.my.services.deemix-arr.port}";
+    }
+    {
+      name = "microbin";
+      url = "http://192.168.104.11:${toString config.my.services.microbin.port}";
+    }
+    {
+      name = "duplicati";
+      url = "http://192.168.103.11:${toString config.my.services.duplicati.port}";
+    }
+    {
+      name = "medikeep";
+      url = "http://192.168.109.11:${toString config.my.services.medikeep.port}";
+    }
+    {
+      name = "9router";
+      url = "http://192.168.105.11:${toString config.my.services._9router.port}";
+    }
+    {
+      name = "typetype";
+      url = "http://192.168.106.11:${toString config.my.services.typetype.port}";
+    }
+    {
+      name = "kasm";
+      url = "https://192.168.120.11";
+      module = "https_2xx";
     }
   ];
   mkStaticScrape = name: port: {

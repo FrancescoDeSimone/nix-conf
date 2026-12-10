@@ -29,6 +29,42 @@
       description = "AI provider router";
       icon = "mdi-router-wireless";
     };
+    app = {
+      name = "Ghostiny";
+      group = "Daily";
+      description = "Ghostiny notes";
+      icon = "mdi-ghost-outline";
+    };
+    deemix = {
+      name = "Deemix";
+      group = "Media";
+      description = "Music downloads";
+      icon = "mdi-music-box-multiple";
+    };
+    duplicati = {
+      name = "Duplicati";
+      group = "Utilities";
+      description = "Encrypted backups";
+      icon = "mdi-backup-restore";
+    };
+    paste = {
+      name = "MicroBin";
+      group = "Utilities";
+      description = "Pastebin and file sharing";
+      icon = "mdi-content-paste";
+    };
+    paint = {
+      name = "Paint";
+      group = "Daily";
+      description = "p5aint drawing app";
+      icon = "mdi-draw";
+    };
+    seerr = {
+      name = "Seerr";
+      group = "Media";
+      description = "Media requests";
+      icon = "mdi-movie-search-outline";
+    };
     adguard = {
       name = "AdGuard";
       group = "Network";
@@ -257,7 +293,10 @@
     "typetype.${private.nginx.domain}"
     "opengym.${private.nginx.domain}"
     "opennutrition.${private.nginx.domain}"
-    "medikeep.${private.nginx.internalDomain}"
+    "seerr.${private.nginx.domain}"
+    "paste.${private.nginx.domain}"
+    "paint.${private.nginx.domain}"
+    "app.ghostiny.${private.nginx.domain}"
   ];
 
   serviceHostnames =
