@@ -231,7 +231,7 @@ in {
       # Root here means Docker and the compose secrets, so keep this list short.
       users.users.root.openssh.authorizedKeys.keys = [
         # Vincenzo (friend): tailnet-only, ACL-scoped to this container.
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHEPUkFe+2PobXLeXTbxsudwPxyHpVx5fQTPQ6U6hCSk dev.veniero@gmail.com"
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHEPUkFe+2PobXLeXTbxsudwPxyHpVx5fQTPQ6U6hCSk"
         # Owner laptop (phoenix), default identity there.
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDM/Ia8zA09Ak7M7QCDrlBXVxuSnSDilhlp73vPjRGTq fds@fds"
       ];
