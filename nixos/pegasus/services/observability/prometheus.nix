@@ -134,7 +134,7 @@
     }
     {
       name = "deemix-arr";
-      url = "http://127.0.0.1:${toString config.my.services.deemix-arr.port}";
+      url = "http://127.0.0.1:${toString config.my.services.deemix-arr.port}/api?t=caps&apikey=deemix-arr";
     }
     {
       name = "microbin";
