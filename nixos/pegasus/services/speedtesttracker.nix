@@ -9,6 +9,8 @@
   dataDir = "/var/lib/speedtest-tracker";
   internalPort = config.my.services.speedtest-tracker.port;
 in {
+  systemd.services.phpfpm-speedtest-tracker.preStart = "chown -R speedtest-tracker:speedtest-tracker /var/lib/speedtest-tracker/cache || true";
+
   services.speedtest-tracker = {
     enable = true;
 

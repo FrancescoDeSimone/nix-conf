@@ -159,6 +159,8 @@ in {
           serverPasswordFile = "/run/duplicati-password";
         };
 
+      systemd.services.duplicati.preStart = "chmod 700 /var/lib/duplicati";
+
       networking.firewall = {
         enable = true;
         allowedTCPPorts = [opencloudPort 3020 duplicatiPort];
