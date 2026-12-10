@@ -1,4 +1,8 @@
-{pkgs, config, ...}: let
+{
+  pkgs,
+  config,
+  ...
+}: let
   dunstHistory = pkgs.writeShellScript "dunst-history" ''
     ${pkgs.dunst}/bin/dunstctl history |
       ${pkgs.jq}/bin/jq -r '(.data[0] // [])[] | "[\(.appname.data)] \(.summary.data): \(.body.data | gsub("\n"; " "))"' |
