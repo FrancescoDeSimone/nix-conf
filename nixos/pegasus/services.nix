@@ -13,6 +13,8 @@
     ./services/traccar.nix
     ./services/typetype.nix
     ./services/nginx-lib.nix
+    ./services/it-tools.nix
+    ./services/paint.nix
     ./services/nginx.nix
     ./services/prowlarr.nix
     ./services/olivetin.nix

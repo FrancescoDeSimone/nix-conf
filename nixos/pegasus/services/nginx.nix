@@ -2,85 +2,11 @@
   config,
   private,
   pkgs,
-  inputs,
   nginxLib,
   ...
 }: let
   inherit (private.nginx) email provider;
-  inherit
-    (nginxLib)
-    domain
-    internalDomain
-    defaultAppVhostConfig
-    largeTransferVhostConfig
-    mkVhost
-    tailnetOnlyAccess
-    ;
-
-  itToolsInternalHost = "it-tools.pegasus.lan";
-
-  figletFonts = pkgs.runCommand "figlet-fonts" {} ''
-    mkdir -p $out
-    cp ${
-      pkgs.fetchurl {
-        url = "https://unpkg.com/figlet@1.6.0/fonts/3D%20Diagonal.flf";
-        sha256 = "sha256-CsZh0A4xMuCy6bny4jwolxprdbA+mmmOpsUkPjh+Lpc=";
-      }
-    } "$out/3D Diagonal.flf"
-    cp ${
-      pkgs.fetchurl {
-        url = "https://unpkg.com/figlet@1.6.0/fonts/3D-ASCII.flf";
-        sha256 = "sha256-ywpy1pJ7fKZbFxNCVfqkvfgXVApoPfNff70yt8lTBS4=";
-      }
-    } "$out/3D-ASCII.flf"
-    cp ${
-      pkgs.fetchurl {
-        url = "https://unpkg.com/figlet@1.6.0/fonts/3x5.flf";
-        sha256 = "sha256-Rtgtcb3b0AAYfsdSRdN8YO24gqmyE/gZqGRAsRYn5nY=";
-      }
-    } "$out/3x5.flf"
-  '';
-
-  staticVhosts = {
-    "${itToolsInternalHost}" = {
-      serverName = itToolsInternalHost;
-      listen = [
-        {
-          addr = "0.0.0.0";
-          port = config.my.services.it-tools.port;
-        }
-      ];
-      root = "${pkgs.it-tools}/lib";
-      extraConfig =
-        defaultAppVhostConfig
-        + ''
-          ${tailnetOnlyAccess}
-          index index.html;
-          location /fonts/ { alias ${figletFonts}/; }
-        '';
-    };
-    "paint.${domain}" = mkVhost {
-      public = true;
-      root = "${inputs.p5aint}";
-      extraConfig =
-        largeTransferVhostConfig
-        + ''
-          index index.html;
-        '';
-    };
-    "it-tools.${internalDomain}" = {
-      forceSSL = true;
-      useACMEHost = internalDomain;
-      root = "${pkgs.it-tools}/lib";
-      extraConfig =
-        defaultAppVhostConfig
-        + ''
-          ${tailnetOnlyAccess}
-          index index.html;
-          location /fonts/ { alias ${figletFonts}/; }
-        '';
-    };
-  };
+  inherit (nginxLib) domain internalDomain;
 in {
   security.acme = {
     acceptTerms = true;
@@ -232,7 +158,6 @@ in {
             '';
           };
         }
-        // staticVhosts
         // {
           "_" = {
             default = true;
