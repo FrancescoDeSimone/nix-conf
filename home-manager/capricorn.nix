@@ -45,49 +45,6 @@
     ${pkgs.swayosd}/bin/swayosd-client --kbd-brightness raise
   '';
 
-  # Lemonade model + recipe seeds. lemond reads these on first run (via
-  # LEMONADE_DEFAULTS_PATH / reconcile), so the three GPU models and their
-  # backend choice are present before any user interaction.
-  user_models = builtins.toJSON {
-    "Qwen3.8-27B" = {
-      source = "huggingface";
-      checkpoint = "unsloth/Qwen3.8-27B-GGUF:Qwen3.8-27B-Q4_K_M.gguf";
-      mmproj = "mmproj-BF16.gguf";
-      recipe = "llamacpp";
-      size = 17;
-      labels = ["vision" "reasoning" "tool-calling"];
-    };
-    "Nemotron-3.5-Lightning" = {
-      source = "huggingface";
-      checkpoint = "unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF:NVIDIA-Nemotron-3.5-Lightning-30B-A3B-UD-Q4_K_XL.gguf";
-      recipe = "llamacpp";
-      size = 20;
-      labels = ["tool-calling" "reasoning"];
-    };
-    "Muse-Glimmer-30B" = {
-      source = "huggingface";
-      checkpoint = "unsloth/Muse-Glimmer-30B-GGUF:Muse-Glimmer-30B-UD-Q4_K_XL.gguf";
-      mmproj = "mmproj-Muse-Glimmer-30B-BF16.gguf";
-      recipe = "llamacpp";
-      size = 18;
-      labels = ["vision" "tool-calling"];
-    };
-  };
-
-  recipe_options = builtins.toJSON {
-    "user.Qwen3.8-27B" = {
-      ctx_size = 32768;
-      llamacpp_backend = "vulkan";
-    };
-    "user.Nemotron-3.5-Lightning" = {
-      ctx_size = 32768;
-      llamacpp_backend = "vulkan";
-    };
-    "user.Muse-Glimmer-30B" = {
-      ctx_size = 32768;
-      llamacpp_backend = "vulkan";
-    };
-  };
 in {
   imports = [
     ./desktop/default.nix

@@ -4,7 +4,6 @@
 # logging, fail2ban). Service modules own their own virtualHosts and pull the
 # reusable pieces from here through the `nginxLib` module argument.
 {
-  config,
   lib,
   pkgs,
   private,

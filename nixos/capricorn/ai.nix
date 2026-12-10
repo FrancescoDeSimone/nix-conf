@@ -15,7 +15,7 @@
     outputs.overlays.llama-cpp-master
     # Headless server: omit both Lemonade's Tauri desktop shell and web app.
     # The OpenAI-compatible API remains available on localhost:13305.
-    (final: prev: {
+    (_final: prev: {
       lemonade = prev.lemonade.override {
         withWebApp = false;
         withDesktopApp = false;

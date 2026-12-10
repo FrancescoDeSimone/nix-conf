@@ -3,7 +3,6 @@
   lib,
   private,
   pkgs,
-  nginxLib,
   ...
 }: let
   serverPort = config.my.services.typetype.port;
@@ -17,7 +16,6 @@
 
   server = pkgs.typetype-server;
   token = pkgs.typetype-token;
-  web = pkgs.typetype-web;
   downloader = pkgs.typetype-downloader;
 
   publicDomain = "typetype.${private.nginx.domain}";
@@ -54,7 +52,6 @@ in {
     };
 
     config = {
-      config,
       pkgs,
       ...
     }: let

@@ -2,11 +2,9 @@
   config,
   lib,
   pkgs,
-  private,
   nginxLib,
   ...
 }: let
-  domain = private.nginx.domain;
   headscaleTailnetMetricsDir = "/var/lib/prometheus-node-exporter-textfile";
   blackboxTargets = [
     {
