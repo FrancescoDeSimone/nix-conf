@@ -32,7 +32,7 @@ in
 
     subPackages = ["cmd/server"];
 
-    vendorHash = "sha256-G1ebWAUgz0YhFg7qWHBuMMSD7DdwME8JVL8oNEAWNCY=";
+    vendorHash = "sha256-Qoly5bgV/wFASt6icWpi5Yj8Qsq1idLtkwO1YD+cHe8=";
 
     env.CGO_ENABLED = "1";
     nativeBuildInputs = [pkg-config makeWrapper];
