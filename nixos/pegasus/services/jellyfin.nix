@@ -27,6 +27,28 @@ in {
     openFirewall = false;
     user = "thinkcentre";
     dataDir = "/data/jellyfin";
+    forceEncodingConfig = true;
+    hardwareAcceleration = {
+      enable = true;
+      type = "vaapi";
+      device = "/dev/dri/renderD128";
+    };
+    transcoding = {
+      enableToneMapping = true;
+      throttleTranscoding = true;
+      enableHardwareEncoding = true;
+      hardwareDecodingCodecs = {
+        h264 = true;
+        hevc = true;
+        hevc10bit = true;
+        vp9 = true;
+        av1 = true;
+      };
+      hardwareEncodingCodecs = {
+        hevc = true;
+        av1 = true;
+      };
+    };
     package = pkgs.unstable.jellyfin.override {
       jellyfin-web = pkgs.unstable.jellyfin-web.overrideAttrs (_: _: {
         installPhase = ''

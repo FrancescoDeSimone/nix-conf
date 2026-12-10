@@ -9,7 +9,7 @@
   users.users.thinkcentre = {
     isNormalUser = true;
     description = "thinkcentre";
-    extraGroups = ["networkmanager" "wheel" "incus" "incus-admin" "deemix"];
+    extraGroups = ["networkmanager" "wheel" "incus" "incus-admin" "deemix" "render" "video"];
     shell = pkgs.zsh;
   };
 
