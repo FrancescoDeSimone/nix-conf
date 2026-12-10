@@ -28,8 +28,6 @@ in {
     adguard = mkServiceWithExporter 3003 9618;
 
     # Monitoring & Observability
-    netdata = mkService 19999;
-    glances = mkService 61208;
     grafana = mkService 3030;
     prometheus = mkService 9090;
     loki = mkService 3100;
@@ -55,7 +53,6 @@ in {
     typetype = mkService 8080;
 
     # Downloading
-    transmission = mkService 9091;
     qui = mkService 8091;
     qbittorrent = mkServiceWithExporter 8090 9999;
     slskd = mkService 5030;
@@ -79,7 +76,6 @@ in {
     tailscale-exporter = mkService 9250;
     ollama = mkService 11434;
     _9router = mkService 20128;
-    jelly-clipper = mkService 3333;
     bypass = mkService 5000;
     olivetin = mkService 1337;
     deemix = mkService 6595;
