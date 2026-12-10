@@ -22,6 +22,7 @@ POLL_SECS = 5
 MISS_LIMIT = 60
 
 jobs = {}
+categories = set()
 jobs_lock = threading.Lock()
 cfg = {}
 
@@ -92,6 +93,10 @@ class Deemix:
         self.flac = (self.bitrate == 9)
 
     def search_albums(self, term, nb=20):
+        ok, err = self.ensure_login()
+        if not ok:
+            log(f"search skipped: {err}")
+            return []
         try:
             r = self.get("/api/search", {"term": term, "type": "album",
                                          "start": 0, "nb": nb})
@@ -502,12 +507,49 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/v2/app/version":
             self._send(200, "4.6.0", "text/plain")
             return
+        if parsed.path == "/api/v2/app/webapiVersion":
+            self._send(200, "2.9.3", "text/plain")
+            return
+        if parsed.path == "/api/v2/app/preferences":
+            self._send(200, json.dumps({
+                "save_path": cfg["staging_dir"],
+                "dht": True,
+                "queueing_enabled": True,
+                "max_ratio_enabled": False,
+                "max_ratio": -1,
+                "max_seeding_time_enabled": False,
+                "max_seeding_time": -1,
+                "max_inactive_seeding_time_enabled": False,
+                "max_inactive_seeding_time": -1,
+                "max_ratio_act": 0,
+            }))
+            return
+        if parsed.path == "/api/v2/torrents/categories":
+            self._send(200, json.dumps({
+                name: {"name": name, "savePath": ""}
+                for name in categories
+            }))
+            return
+        if parsed.path == "/api/v2/torrents/properties":
+            h = (self._qs().get("hash") or "").lower()
+            with jobs_lock:
+                j = jobs.get(h)
+            if not j:
+                self._send(404, "not found", "text/plain")
+                return
+            self._send(200, json.dumps(job_info(h, j)))
+            return
+        if parsed.path == "/api/v2/torrents/files":
+            self._send(200, "[]")
+            return
         if parsed.path == "/api/v2/torrents/info":
             q = self._qs()
             hashes = set((q.get("hashes") or "").lower().split("|")) - {""}
+            category = q.get("category") or ""
             with jobs_lock:
                 out = [job_info(h, j) for h, j in jobs.items()
-                       if not hashes or h in hashes]
+                       if (not hashes or h in hashes)
+                       and (not category or j.get("category") == category)]
             self._send(200, json.dumps(out))
             return
         if parsed.path == "/api/v2/sync/maindata":
@@ -562,6 +604,29 @@ class Handler(BaseHTTPRequestHandler):
             for h in added:
                 self._submit(h)
             save_state()
+            self._send(200, "Ok.", "text/plain")
+            return
+        if parsed.path == "/api/v2/torrents/createCategory":
+            f = self._form()
+            name = (f.get("category") or "").strip()
+            if name:
+                categories.add(name)
+            self._send(200, "Ok.", "text/plain")
+            return
+        if parsed.path == "/api/v2/torrents/setCategory":
+            f = self._form()
+            hashes = (f.get("hashes") or "").lower().split("|")
+            name = f.get("category") or ""
+            with jobs_lock:
+                for h in hashes:
+                    if h in jobs:
+                        jobs[h]["category"] = name
+            save_state()
+            self._send(200, "Ok.", "text/plain")
+            return
+        if parsed.path in ("/api/v2/torrents/setShareLimits",
+                           "/api/v2/torrents/topPrio",
+                           "/api/v2/torrents/setLocation"):
             self._send(200, "Ok.", "text/plain")
             return
         if parsed.path == "/api/v2/torrents/delete":

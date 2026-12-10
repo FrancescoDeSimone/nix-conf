@@ -29,6 +29,12 @@ in {
       description = "Same-filesystem staging dir for Lidarr imports.";
     };
 
+    stagingGroup = lib.mkOption {
+      type = lib.types.str;
+      default = "deemix";
+      description = "Group owning the staging dir; must be a group Lidarr can write to.";
+    };
+
     user = lib.mkOption {
       type = lib.types.str;
       default = "deemix";
@@ -68,7 +74,7 @@ in {
 
   config = lib.mkIf cfg.enable {
     systemd.tmpfiles.rules = [
-      "d ${cfg.stagingDir} 0775 ${cfg.user} ${cfg.group} -"
+      "d ${cfg.stagingDir} 0775 ${cfg.user} ${cfg.stagingGroup} -"
     ];
 
     systemd.services.deemix-arr = {
