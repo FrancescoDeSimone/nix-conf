@@ -185,7 +185,7 @@ in {
         Type = "oneshot";
         ExecCondition = pkgs.writeShellScript "opennutrition-seed-check" ''
           n=$(${pkgs.postgresql_17}/bin/psql '${cfg.databaseUrl}' -tAc \
-            'select (select count(*) from foods) + (select count(*) from supplements)' 2>/dev/null || true)
+            'select count(*) from foods' 2>/dev/null || true)
           [ -z "$n" ] || [ "$n" -eq 0 ]
         '';
         ExecStart = "${cfg.toolsPackage}/bin/opennutrition-seed";
