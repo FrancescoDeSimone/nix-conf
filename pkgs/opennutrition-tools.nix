@@ -29,6 +29,7 @@ buildNpmPackage rec {
     mkdir -p $out/lib/opennutrition-tools
     cp -r src scripts drizzle seed package.json tsconfig.json $out/lib/opennutrition-tools/
     cp -r node_modules $out/lib/opennutrition-tools/
+    cp ${./opennutrition-pglite-import.ts} $out/lib/opennutrition-tools/scripts/pglite-import.ts
 
     mkdir -p $out/bin
     # seed.ts reads ./seed and /drizzle from its working directory.
@@ -36,6 +37,12 @@ buildNpmPackage rec {
       --run "cd $out/lib/opennutrition-tools" \
       --add-flags "$out/lib/opennutrition-tools/node_modules/tsx/dist/cli.mjs" \
       --add-flags "$out/lib/opennutrition-tools/scripts/seed.ts" \
+      --set NODE_ENV production
+
+    makeWrapper ${nodejs_22}/bin/node $out/bin/opennutrition-pglite-import \
+      --run "cd $out/lib/opennutrition-tools" \
+      --add-flags "$out/lib/opennutrition-tools/node_modules/tsx/dist/cli.mjs" \
+      --add-flags "$out/lib/opennutrition-tools/scripts/pglite-import.ts" \
       --set NODE_ENV production
     runHook postInstall
   '';

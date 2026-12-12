@@ -25,10 +25,15 @@
     then "true"
     else "false";
 
+  databaseUrl =
+    if cfg.databaseUrl == ""
+    then "pglite:${toString cfg.dataDir}/pglite"
+    else cfg.databaseUrl;
+
   env =
     {
       PORT = toString cfg.port;
-      DATABASE_URL = cfg.databaseUrl;
+      DATABASE_URL = databaseUrl;
       APP_URL = cfg.appUrl;
       RP_ID = cfg.rpId;
       SESSION_DAYS = toString cfg.sessionDays;
@@ -73,10 +78,12 @@ in {
 
     databaseUrl = mkOption {
       type = types.str;
-      default = "postgres://opennutrition@127.0.0.1:5432/opennutrition";
+      default = "";
+      example = "postgres://opennutrition@127.0.0.1:5432/opennutrition";
       description = ''
-        DATABASE_URL for the server. The default uses the PostgreSQL role and
-        database this module creates, with loopback trust authentication.
+        DATABASE_URL for the server. Empty means the embedded PGlite database
+        at `''${dataDir}/pglite`. Set a PostgreSQL URL only when an external
+        database service is provided.
       '';
     };
 
@@ -149,48 +156,40 @@ in {
   };
 
   config = mkIf cfg.enable {
-    services.postgresql = {
-      enable = true;
-      package = pkgs.postgresql_17;
-      ensureDatabases = ["opennutrition"];
-      ensureUsers = [
-        {
-          name = "opennutrition";
-          ensureDBOwnership = true;
-        }
-      ];
-      # One loopback-only trust line, ahead of the defaults, so the service
-      # needs no password secret. Scoped to this database and role.
-      authentication = lib.mkBefore ''
-        #type database      DBuser          auth-method
-        host  opennutrition opennutrition   127.0.0.1/32  trust
-      '';
+    users.groups.opennutrition = {};
+    users.users.opennutrition = {
+      isSystemUser = true;
+      group = "opennutrition";
+      home = cfg.dataDir;
+      createHome = false;
     };
 
     systemd.services.opennutrition-seed = mkIf cfg.seedBundledFoods {
       description = "Seed openNutrition bundled foods (first boot only)";
       wantedBy = ["multi-user.target"];
       before = ["opennutrition.service"];
-      after = ["network-online.target" "postgresql.service"];
+      after = ["network-online.target"];
       wants = ["network-online.target"];
-      requires = ["postgresql.service"];
 
       environment = {
-        DATABASE_URL = cfg.databaseUrl;
+        DATABASE_URL = databaseUrl;
       };
 
-      # 0 = run the seed, 1 = skip. A missing table means migrations have not
-      # run yet, so the seed runs and migrates first.
+      # The marker is written only after a successful seed. It avoids a
+      # database query here: PGlite has no psql client or listening socket.
       serviceConfig = {
         Type = "oneshot";
+        User = "opennutrition";
+        Group = "opennutrition";
+        StateDirectory = "opennutrition";
+        StateDirectoryMode = "0750";
+        ReadWritePaths = [cfg.dataDir];
         ExecCondition = pkgs.writeShellScript "opennutrition-seed-check" ''
-          n=$(${pkgs.postgresql_17}/bin/psql '${cfg.databaseUrl}' -tAc \
-            'select count(*) from foods' 2>/dev/null || true)
-          [ -z "$n" ] || [ "$n" -eq 0 ]
+          test ! -e "${toString cfg.dataDir}/.foods-seeded"
         '';
         ExecStart = "${cfg.toolsPackage}/bin/opennutrition-seed";
+        ExecStartPost = "${pkgs.coreutils}/bin/touch ${toString cfg.dataDir}/.foods-seeded";
 
-        DynamicUser = true;
         NoNewPrivileges = true;
         PrivateTmp = true;
         ProtectSystem = "strict";
@@ -202,16 +201,17 @@ in {
     systemd.services.opennutrition = {
       description = "openNutrition nutrition & body-weight tracker (Next.js)";
       wantedBy = ["multi-user.target"];
-      after = ["network-online.target" "postgresql.service"];
+      after = ["network-online.target"];
       wants = ["network-online.target"];
-      requires = ["postgresql.service"];
 
       environment = env;
 
       serviceConfig = {
         ExecStart = "${cfg.package}/bin/opennutrition";
-        DynamicUser = true;
+        User = "opennutrition";
+        Group = "opennutrition";
         StateDirectory = "opennutrition";
+        StateDirectoryMode = "0750";
         # ProtectSystem=strict makes the tree read-only; StateDirectory covers
         # the default dataDir, ReadWritePaths the custom one.
         ReadWritePaths = [cfg.dataDir];
@@ -228,7 +228,7 @@ in {
     };
 
     systemd.tmpfiles.rules = [
-      "d ${cfg.dataDir} 0750 - - -"
+      "d ${cfg.dataDir} 0750 opennutrition opennutrition -"
     ];
   };
 }
