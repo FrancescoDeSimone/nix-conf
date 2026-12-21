@@ -25,6 +25,10 @@
 
   age.secrets = {
     provider.file = ../../secrets/provider.age;
+    ddns = {
+      file = ../../secrets/ddns.age;
+      mode = "0400";
+    };
     slskd.file = ../../secrets/slskd.age;
     hoarder.file = ../../secrets/hoarder.age;
     govd.file = ../../secrets/govd.age;

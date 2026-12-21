@@ -320,6 +320,7 @@ in {
         AUTH_TRUSTED_PROXY_CIDRS=${containerHostAddress}/32
         AUTH_GOOGLE_AUDIENCE=${googleClientId}
         AUTH_GOOGLE_ALLOWED_AZP=${googleClientId}
+        DOMAIN_GHOST_ADMISSION_MODE=automatic
       '';
 
       environment.etc."nimbo/compose.override.yaml".text = ''

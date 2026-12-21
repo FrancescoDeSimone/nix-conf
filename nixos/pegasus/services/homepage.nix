@@ -293,7 +293,6 @@
     "typetype.${private.nginx.domain}"
     "opengym.${private.nginx.domain}"
     "opennutrition.${private.nginx.domain}"
-    "seerr.${private.nginx.domain}"
     "paste.${private.nginx.domain}"
     "paint.${private.nginx.domain}"
     "app.ghostiny.${private.nginx.domain}"

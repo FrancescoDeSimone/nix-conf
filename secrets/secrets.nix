@@ -8,6 +8,7 @@ let
   ];
 in {
   "provider.age".publicKeys = keys;
+  "ddns.age".publicKeys = keys;
   "hoarder.age".publicKeys = keys;
   "slskd.age".publicKeys = keys;
   "govd.age".publicKeys = keys;

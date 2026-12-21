@@ -54,7 +54,6 @@ in {
     config = {pkgs, ...}: let
       secrets = "${stateDir}/secrets";
     in {
-      nixpkgs.config.permittedInsecurePackages = ["garage-1.3.1"];
       users.groups.typetype-runtime = {};
       programs.nix-ld.enable = lib.mkForce false;
       # The Debian-based token image's binaries (bun, Playwright Chromium)
@@ -111,12 +110,13 @@ in {
           ensure_file "$s/garage_admin_token" 32
           ensure_file "$s/youtube_session_encryption_key" 24
           ensure_file "$s/youtube_remote_login_internal_token" 32
+          ensure_file "$s/plugin_secret_encryption_key" 32
           ensure_file "$s/s3_secret_key" 32
           if [ ! -s "$s/s3_access_key" ]; then
             printf 'GK%s' "$(${pkgs.openssl}/bin/openssl rand -hex 12)" > "$s/s3_access_key"
           fi
 
-          for f in youtube_session_encryption_key youtube_remote_login_internal_token; do
+          for f in youtube_session_encryption_key youtube_remote_login_internal_token plugin_secret_encryption_key; do
             chgrp typetype-runtime "$s/$f"
             chmod 0640 "$s/$f"
           done
@@ -194,7 +194,7 @@ in {
             "--port 6379"
             (toString "--bind 127.0.0.1")
             "--maxmemory 2gb"
-            "--maxmemory-policy noeviction"
+            "--maxmemory-policy allkeys-lru"
             "--save \"\""
             "--appendonly no"
             "--dir /run/typetype-valkey"
@@ -213,7 +213,7 @@ in {
 
       services.garage = {
         enable = true;
-        package = pkgs.garage_1;
+        package = pkgs.garage_2;
         environmentFile = "${secrets}/garage.env";
         settings = {
           replication_factor = 1;
@@ -246,7 +246,7 @@ in {
           # Unit PATHs inside the container may lack coreutils/grep; make the
           # helpers explicit so the wait loop never depends on defaults.
           PATH="${pkgs.coreutils}/bin:${pkgs.gnugrep}/bin:$PATH"
-          g="${pkgs.garage_1}/bin/garage"
+          g="${pkgs.garage_2}/bin/garage"
           # Semantic: the CLI needs the RPC secret in its environment.
           # Plain sourcing does not export, so flip on set -a around both
           # environment files.
@@ -313,16 +313,16 @@ in {
           YOUTUBE_REMOTE_LOGIN_CALLBACK_BASE_URL = "http://127.0.0.1:${toString serverPort}";
           YOUTUBE_REMOTE_LOGIN_INTERNAL_TOKEN_FILE = "${secrets}/youtube_remote_login_internal_token";
           YOUTUBE_SESSION_ENCRYPTION_KEY_FILE = "${secrets}/youtube_session_encryption_key";
+          PLUGIN_SECRET_ENCRYPTION_KEY_FILE = "${secrets}/plugin_secret_encryption_key";
           YOUTUBE_REMOTE_LOGIN_TTL_MS = "480000";
           YOUTUBE_REMOTE_LOGIN_MAX_SESSIONS = "2";
           YOUTUBE_REMOTE_LOGIN_MAX_FRAME_BYTES = "524288";
         };
         serviceConfig = {
-          ExecStart = toString [
-            "${pkgs.jdk25_headless}/bin/java"
-            "-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
-            "-jar ${server}/lib/typetype-server-all.jar"
-          ];
+          # 1.23.0: Go server binary (static; replaces the Kotlin jar, whose
+          # 1.22.0 was the last release). Reads the same environment and
+          # migrates the Kotlin schema on first startup.
+          ExecStart = "${server}/bin/typetype-server";
           EnvironmentFile = "${secrets}/server.env";
           User = "typetype-server";
           Group = "typetype-runtime";
@@ -342,9 +342,9 @@ in {
           // {
             DISPLAY = ":99";
             NODE_ENV = "production";
-            TYPE_TYPE_BUILD_VERSION = "1.22.0";
-            TYPE_TYPE_BUILD_REVISION = "9fd556419906c887314e9cafcced046399e194a7";
-            TYPE_TYPE_BUILD_TIME = "2026-12-08T12:25:45Z";
+            TYPE_TYPE_BUILD_VERSION = "1.24.1";
+            TYPE_TYPE_BUILD_REVISION = "b4d7f0421471ef3333d32dad00dd872639dd78d3";
+            TYPE_TYPE_BUILD_TIME = "2026-12-20T09:42:09Z";
             YOUTUBE_REMOTE_LOGIN_ENABLED = "false";
             YOUTUBE_REMOTE_LOGIN_INTERNAL_TOKEN_FILE = "${secrets}/youtube_remote_login_internal_token";
             YOUTUBE_REMOTE_LOGIN_CALLBACK_ORIGIN = "http://127.0.0.1:${toString serverPort}";

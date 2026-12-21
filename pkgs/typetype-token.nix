@@ -8,10 +8,10 @@
   rootfs = mkTypetypeImageRootfs {
     name = "typetype-token-image";
     imageName = "ghcr.io/typetype-video/typetype-token";
-    # TypeType 1.22.0: regenerate with the skopeo inspect command in
+    # TypeType 1.24.1: regenerate with the skopeo inspect command in
     # pkgs/typetype-rootfs.nix.
-    imageDigest = "sha256:b08dcbb00f40d64177a90910ac83bfe8ce496f71dd786ad506d2ca1fa2e7de36";
-    sha256 = "sha256-qGfVG5rudOoecCJi5dBpoHaLUi9F352HHn4JOssftI8=";
+    imageDigest = "sha256:31cc2145f3e764acd00d3aa12e4d7844068729dfc785f0060b141b8ff070a2de";
+    sha256 = "sha256-XWB+6BDFq+FrM6CkSn08rx9Z6RczpOhI1QAAlnE1ufM=";
     # The writable-bind target (<image>/.cache, see passthru.image below):
     # it has to pre-exist in the store output because nspawn cannot create it
     # once /nix/store is mounted read-only in the container.
@@ -20,7 +20,7 @@
 in
   stdenvNoCC.mkDerivation {
     pname = "typetype-token";
-    version = "1.22.0";
+    version = "1.24.1";
 
     dontUnpack = true;
 
@@ -31,7 +31,7 @@ in
       # dist --external playwright needs the production node_modules next to it.
       ln -s "${rootfs}/app/dist" $out/apps/token/dist
       ln -s "${rootfs}/app/node_modules" $out/apps/token/node_modules
-      # Bun 1.4.4 from the image: upstream dist targets this exact runtime.
+      # Bun 1.4.5 from the image: upstream dist targets this exact runtime.
       ln -s "${rootfs}/usr/local/bin/bun" $out/bin/bun
       # Playwright resolves browsers by registry revision under this path.
       ln -s "${rootfs}/ms-playwright" $out/ms-playwright

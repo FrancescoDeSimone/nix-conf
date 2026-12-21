@@ -151,6 +151,9 @@ in {
     vhostConfig = nginxLib.mkVhostConfig {rules = nginxLib.defaultAppRules;};
     websockets = true;
     locationExtraConfig = nginxLib.mkStreamingProxyConfig {};
+    extraLocations = {
+      "^~ /swagger" = {return = "404";};
+    };
   };
 
   services.nginx.virtualHosts."headscale.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {

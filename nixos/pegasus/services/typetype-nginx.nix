@@ -35,6 +35,7 @@
       serverUpstream = "http://192.168.106.11:${toString config.my.services.typetype.port}";
       downloaderUpstream = "http://192.168.106.11:18093";
       versionNoCache = ''
+        ${nginxLib.tailnetOnlyAccess}
         default_type application/json;
         expires -1;
       '';

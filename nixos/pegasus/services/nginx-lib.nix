@@ -50,8 +50,7 @@
     </head>
     <body>
         <h1>404</h1>
-        <p>This service does not exist on Pegasus.</p>
-        <a href="https://homepage.${internalDomain}">Return to Dashboard</a>
+        <p>Not Found.</p>
     </body>
     </html>
   '';

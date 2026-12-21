@@ -50,7 +50,7 @@
   services = {
     openssh.enable = true;
     smartd.enable = true;
-    logrotate.enable = false;
+    logrotate.enable = true;
     journald.settings.Journal.Storage = "volatile";
     journald.settings.Journal.ForwardToSyslog = false;
   };

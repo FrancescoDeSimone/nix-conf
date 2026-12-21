@@ -85,7 +85,7 @@
       flake = false;
     };
     opengym = {
-      url = "github:DuarteSantos8/openGym/v1.4.6";
+      url = "github:DuarteSantos8/openGym/v1.4.7";
       flake = false;
     };
     openNutrition = {
@@ -161,7 +161,6 @@
               nixpkgs.overlays = allOverlays;
               nixpkgs.config.allowUnfree = true;
               nixpkgs.config.permittedInsecurePackages = [
-                "garage-1.3.1"
                 "pnpm-9.15.9"
               ];
             }

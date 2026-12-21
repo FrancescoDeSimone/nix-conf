@@ -7,28 +7,31 @@
 
   rootfs = mkTypetypeImageRootfs {
     name = "typetype-server-image";
-    imageName = "ghcr.io/typetype-video/typetype-server";
-    # TypeType 1.22.0: regenerate with the skopeo inspect command in
+    # 1.23.0 replaces the Kotlin server (archived; 1.22.0 was its last
+    # release) with the Go server, published as typetype-server-go: one
+    # static binary at /ko-app/typetype-server in a distroless/ko image.
+    imageName = "ghcr.io/typetype-video/typetype-server-go";
+    # TypeType 1.24.1: regenerate with the skopeo inspect command in
     # pkgs/typetype-rootfs.nix.
-    imageDigest = "sha256:6a98056bcc46f61b56bc5365e3e0cf8817f75eaf9642aa8e9aa42d686a64c16c";
-    sha256 = "sha256-Qd3OaXcGoj0wMxPCBamMitc1ZA5AysbNndjKNisGO/8=";
+    imageDigest = "sha256:e7ad7eccd6841bb7840c6e57eb5c4cedfdc4336230dbd0594b21d77d4a99bd52";
+    sha256 = "sha256-YnEoXub2efSMZs2ffT05IbkBHIonhWmqWK/mHsWhn4I=";
   };
 in
   stdenvNoCC.mkDerivation {
     pname = "typetype-server";
-    version = "1.22.0";
+    version = "1.24.1";
 
     dontUnpack = true;
 
     installPhase = ''
       runHook preInstall
-      mkdir -p $out/lib
-      cp "${rootfs}/app/app.jar" $out/lib/typetype-server-all.jar
+      mkdir -p $out/bin
+      ln -s "${rootfs}/ko-app/typetype-server" $out/bin/typetype-server
       runHook postInstall
     '';
 
-    # The jar embeds its build stamp; the digest pins byte-identical layers.
-    passthru.imageDigest = "6a98056bcc46f61b56bc5365e3e0cf8817f75eaf9642aa8e9aa42d686a64c16c";
+    # The binary embeds its build stamp; the digest pins byte-identical layers.
+    passthru.imageDigest = "e7ad7eccd6841bb7840c6e57eb5c4cedfdc4336230dbd0594b21d77d4a99bd52";
 
     meta = {
       description = "TypeType self-hosted video platform API server (pinned image artifact)";

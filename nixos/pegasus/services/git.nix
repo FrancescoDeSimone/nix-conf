@@ -83,6 +83,7 @@ in {
             ALLOWED_HOST_LIST = "github.com,gitlab.com,codeberg.org,git.sr.ht,bitbucket.org";
           };
           service.DISABLE_REGISTRATION = true;
+          session.COOKIE_SECURE = true;
           server = {
             HTTP_ADDR = "0.0.0.0";
             HTTP_PORT = 3001;
@@ -115,6 +116,7 @@ in {
       # Keep Git smart HTTP, LFS and API traffic unchallenged so CLI clients keep working.
       "^~ /.within.website/" = nginxLib.mkProxyLocation {upstream = gitUiAnubisUpstream;};
       "^~ /.well-known/" = nginxLib.mkProxyLocation {upstream = gitUpstream;};
+      "= /api/v1/version" = {return = "404";};
       "^~ /api/" = nginxLib.mkProxyLocation {upstream = gitUpstream;};
       "^~ /v2/" = nginxLib.mkProxyLocation {upstream = gitUpstream;};
       # Login endpoints: throttle credential stuffing (exact match beats ^~ /api/ and /)

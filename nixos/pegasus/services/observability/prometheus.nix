@@ -140,10 +140,10 @@
       name = "microbin";
       url = "http://192.168.104.11:${toString config.my.services.microbin.port}";
     }
-    {
-      name = "duplicati";
-      url = "http://192.168.103.11:${toString config.my.services.duplicati.port}";
-    }
+    # {
+    #   name = "duplicati";
+    #   url = "http://192.168.103.11:${toString config.my.services.duplicati.port}";
+    # }
     {
       name = "medikeep";
       url = "http://192.168.109.11:${toString config.my.services.medikeep.port}";

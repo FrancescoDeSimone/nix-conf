@@ -42,11 +42,9 @@ in {
         hevc = true;
         hevc10bit = true;
         vp9 = true;
-        av1 = true;
       };
       hardwareEncodingCodecs = {
         hevc = true;
-        av1 = true;
       };
     };
     package = pkgs.unstable.jellyfin.override {
@@ -70,6 +68,16 @@ in {
       websockets = true;
       locationExtraConfig = jellyfinProxyConfig;
       http2 = false;
+      extraLocations = {
+        # Throttle Jellyfin login endpoints without throttling media chunks
+        "~* ^/Users/Authenticate(ByName|WithQuickConnect)$" = nginxLib.mkProxyLocation {
+          upstream = jellyfinUpstream;
+          extraConfig = ''
+            limit_req zone=login burst=10 nodelay;
+            ${jellyfinProxyConfig}
+          '';
+        };
+      };
     };
     "jellyfin.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
       upstream = "${jellyfinUpstream}/";

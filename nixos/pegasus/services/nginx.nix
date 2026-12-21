@@ -39,6 +39,11 @@ in {
       listenAddress = "127.0.0.1";
     };
 
+    logrotate.settings.nginx = {
+      frequency = "daily";
+      rotate = 14;
+    };
+
     fail2ban = {
       enable = true;
       maxretry = 5;
@@ -115,6 +120,7 @@ in {
 
         # Hide upstream server identity
         proxy_hide_header X-Powered-By;
+        proxy_hide_header x-web-version;
 
         log_format vhost_combined '$remote_addr - $remote_user [$time_local] '
                                   '"$request" $status $body_bytes_sent '
@@ -178,7 +184,7 @@ in {
     '';
     "fail2ban/filter.d/nginx-auth.conf".text = ''
       [Definition]
-      failregex = ^<HOST> .*"(?:POST|GET) (?:/user/login|/api/v1/users/signin|/api/v1/auth/local|/login|/admin)(?:\?[^"]*)? HTTP/[^"]*" (?:401|403)
+      failregex = ^<HOST> .*"(?:POST|GET) (?:/user/login|/api/v1/users/signin|/api/v1/auth/local|/login|/admin|(?i:/users/authenticate(?:byname|withquickconnect)))(?:\?[^"]*)? HTTP/[^"]*" (?:401|403)
       ignoreregex =
     '';
   };

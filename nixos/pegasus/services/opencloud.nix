@@ -2,7 +2,7 @@
   config,
   private,
   pkgs,
-  lib,
+  # lib,
   nginxLib,
   ...
 }: let
@@ -11,8 +11,8 @@
   hostAddress = "192.168.103.10";
   localAddress = "192.168.103.11";
   stateDir = "/var/lib/opencloud";
-  duplicatiPort = config.my.services.duplicati.port;
-  duplicatiPasswordExists = builtins.pathExists ../../../secrets/duplicati-password.age;
+  # duplicatiPort = config.my.services.duplicati.port;
+  # duplicatiPasswordExists = builtins.pathExists ../../../secrets/duplicati-password.age;
   hostPkgs = pkgs;
   webApps = {
     pastebin = pkgs.fetchzip {
@@ -44,14 +44,14 @@ in {
     enableIPv6 = true;
   };
 
-  age.secrets = lib.optionalAttrs duplicatiPasswordExists {
-    "duplicati-password" = {
-      file = ../../../secrets/duplicati-password.age;
-      owner = "root";
-      group = "root";
-      mode = "0400";
-    };
-  };
+  # age.secrets = lib.optionalAttrs duplicatiPasswordExists {
+  #   "duplicati-password" = {
+  #     file = ../../../secrets/duplicati-password.age;
+  #     owner = "root";
+  #     group = "root";
+  #     mode = "0400";
+  #   };
+  # };
 
   systemd.tmpfiles.rules = [
     "d ${stateDir} 0750 root root -"
@@ -72,12 +72,12 @@ in {
           isReadOnly = false;
         };
       }
-      // lib.optionalAttrs duplicatiPasswordExists {
-        "/run/duplicati-password" = {
-          hostPath = config.age.secrets."duplicati-password".path;
-          isReadOnly = true;
-        };
-      }
+      # // lib.optionalAttrs duplicatiPasswordExists {
+      #   "/run/duplicati-password" = {
+      #     hostPath = config.age.secrets."duplicati-password".path;
+      #     isReadOnly = true;
+      #   };
+      # }
       // {
         # Nextcloud archive: stays mounted read-only until every value has
         # been migrated to OpenCloud and Phonetrack history exported.
@@ -97,8 +97,6 @@ in {
       usesGeneratedConfig = (cfg.settings.opencloud or {}) == {};
       adminPasswordFile = "${cfg.stateDir}/bootstrap-admin-password";
     in {
-      nixpkgs.config.permittedInsecurePackages = ["garage-1.3.1"];
-
       networking.hosts = {
         # Hairpin the canonical URL through host nginx (443), so OIDC
         # discovery, token verification and companion self-calls inside the
@@ -145,28 +143,28 @@ in {
         '';
       };
 
-      services.duplicati =
-        {
-          enable = true;
-          interface = "any";
-          user = "root";
-          port = duplicatiPort;
-          parameters = ''
-            --webservice-allowedhostnames=duplicati.${private.nginx.internalDomain}
-          '';
-        }
-        // lib.optionalAttrs duplicatiPasswordExists {
-          serverPasswordFile = "/run/duplicati-password";
-        };
-
-      systemd.services.duplicati = {
-        preStart = "chmod 700 /var/lib/duplicati";
-        serviceConfig.StateDirectoryMode = "0700";
-      };
+      # services.duplicati =
+      #   {
+      #     enable = true;
+      #     interface = "any";
+      #     user = "root";
+      #     port = duplicatiPort;
+      #     parameters = ''
+      #       --webservice-allowedhostnames=duplicati.${private.nginx.internalDomain}
+      #     '';
+      #   }
+      #   // lib.optionalAttrs duplicatiPasswordExists {
+      #     serverPasswordFile = "/run/duplicati-password";
+      #   };
+      #
+      # systemd.services.duplicati = {
+      #   preStart = "chmod 700 /var/lib/duplicati";
+      #   serviceConfig.StateDirectoryMode = "0700";
+      # };
 
       networking.firewall = {
         enable = true;
-        allowedTCPPorts = [opencloudPort 3020 duplicatiPort];
+        allowedTCPPorts = [opencloudPort 3020];
       };
 
       users.users.uppy-companion = {
@@ -286,20 +284,21 @@ in {
           proxy_ssl_server_name on;
         '';
       };
-      # Importer companion (uppy): canonical URL is public, so the
-      # importer app pulls from anywhere.
-      "= /companion" = {return = "301 /companion/";};
+      # Importer companion (uppy): tailnet-only to prevent public SSRF.
+      "= /companion" = {return = "404";};
+      "= /companion/" = {return = "404";};
       "/companion/" = nginxLib.mkProxyLocation {
         upstream = "http://192.168.103.11:3020/companion/";
         websockets = true;
+        extraConfig = nginxLib.tailnetOnlyAccess;
       };
     };
   };
 
-  services.nginx.virtualHosts."duplicati.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
-    upstream = "http://192.168.103.11:${toString duplicatiPort}/";
-    vhostConfig = nginxLib.defaultAppVhostConfig;
-    websockets = true;
-    tls = nginxLib.internalDomain;
-  };
+  # services.nginx.virtualHosts."duplicati.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
+  #   upstream = "http://192.168.103.11:${toString duplicatiPort}/";
+  #   vhostConfig = nginxLib.defaultAppVhostConfig;
+  #   websockets = true;
+  #   tls = nginxLib.internalDomain;
+  # };
 }

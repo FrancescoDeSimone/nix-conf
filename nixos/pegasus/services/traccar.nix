@@ -87,6 +87,7 @@ in {
         + nginxLib.cloudRobotsRules
         + nginxLib.scannerBlockRules;
     };
+    locations."/" = {return = "444";};
   };
 
   services.nginx.virtualHosts."traccar.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
