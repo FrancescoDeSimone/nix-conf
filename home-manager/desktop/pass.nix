@@ -39,9 +39,13 @@ in {
     recursive = true;
   };
 
-  # Non-destructive git config for readable plaintext diffs of encrypted
-  # *.gpg files (merged alongside the manually-managed ~/.gitconfig).
+  # Git config in XDG path: user identity plus readable plaintext diffs
+  # of encrypted *.gpg files.
   home.file.".config/git/config".text = ''
+    [user]
+      name = fdesi
+      email = desimonefr30@gmail.com
+
     [diff "gpg"]
       textconv = ${gpg-diff}/bin/gpg-diff
   '';
