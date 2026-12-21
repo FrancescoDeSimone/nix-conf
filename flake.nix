@@ -216,7 +216,6 @@
 
       gemini = mkSystem "gemini" [
         ./nixos/gemini/default.nix
-        inputs.nixos-hardware.nixosModules.tuxedo-pulse-15-gen2
         inputs.disko.nixosModules.disko
         inputs.agenix.nixosModules.default
         {environment.systemPackages = [inputs.agenix.packages.x86_64-linux.default];}
@@ -225,7 +224,6 @@
       gemini-iso = mkSystem "gemini-iso" [
         "${nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
         ./nixos/gemini/default.nix
-        inputs.nixos-hardware.nixosModules.tuxedo-pulse-15-gen2
         inputs.disko.nixosModules.disko
         inputs.agenix.nixosModules.default
         {
