@@ -95,7 +95,7 @@ in {
       "format" = "  {icon0}{icon1}{icon2}{icon3} {usage:>2}% ";
       "format-icons" = ["▁" "▂" "▃" "▄" "▅" "▆" "▇" "█"];
       "tooltip" = true;
-      "tooltip-format" = "CPU: {usage:>3}%\nLoad 1/5/15: {load_1} {load_5} {load_15}";
+      "tooltip-format" = "CPU: {usage:>3}%\nLoad 1/5/15: {load1} {load5} {load15}";
     };
 
     "battery" = {
@@ -231,7 +231,7 @@ in {
       "interval" = 60;
       "format-icons" = {"default" = [""];};
       "on-click" = "${pkgs.pavucontrol}/bin/pavucontrol";
-      "tooltip-format" = "{desc} ({volume}%)\nMuted: {muted}";
+      "tooltip-format" = "{desc} ({volume}%)";
     };
 
     "custom/audio_idle_inhibitor" = {

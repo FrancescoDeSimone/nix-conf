@@ -86,9 +86,9 @@ lines = out.splitlines()
 
 cpu = gpu = nvme = \"N/A\"
 for i, line in enumerate(lines):
-    if line.startswith(\"zenpower\"):
-        for j in range(i+1, min(i+3, len(lines))):
-            if \"Tdie\" in lines[j]:
+    if line.startswith(\"k10temp\"):
+        for j in range(i+1, min(i+6, len(lines))):
+            if \"Tctl\" in lines[j] or \"Tdie\" in lines[j]:
                 m = re.search(r\"([0-9.]+)\", lines[j])
                 if m: cpu = m.group(1); break
     elif line.startswith(\"amdgpu\"):
