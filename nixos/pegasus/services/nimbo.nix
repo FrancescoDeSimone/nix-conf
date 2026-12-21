@@ -30,10 +30,6 @@ in {
     enableIPv6 = true;
   };
 
-  # The container reaches the internet through NAT, but must not reach the LAN,
-  # other containers or the tailnet. Forwarded packets from its interface are
-  # dropped for private destinations ahead of the firewall filter chain. Host to
-  # container traffic uses input/output, so nginx still proxies in.
   networking.nftables.tables.nimbo-isolation = {
     family = "inet";
     content = ''
@@ -69,6 +65,7 @@ in {
       addr = "127.0.0.1";
       port = 8443;
       ssl = true;
+      proxyProtocol = true;
     }
   ];
 
@@ -133,11 +130,12 @@ in {
       listen 443;
       listen [::]:443;
       ssl_preread on;
+      proxy_protocol on;
       proxy_pass $nimbo_backend;
     }
 
     server {
-      listen 127.0.0.1:15432 ssl;
+      listen 127.0.0.1:15432 ssl proxy_protocol;
       ssl_alpn postgresql;
       proxy_pass ${containerLocalAddress}:5432;
       ssl_certificate ${config.security.acme.certs.${certName}.directory}/fullchain.pem;
@@ -222,17 +220,12 @@ in {
       networking.resolvconf.enable = false;
       environment.etc."resolv.conf".text = "nameserver 8.8.8.8\n";
 
-      # Headscale runs behind the host nginx; talk to the host directly instead
-      # of hairpinning through the public address.
       networking.hosts.${containerHostAddress} = ["headscale.${domain}"];
 
       services.openssh.enable = true;
 
-      # Root here means Docker and the compose secrets, so keep this list short.
       users.users.root.openssh.authorizedKeys.keys = [
-        # Vincenzo (friend): tailnet-only, ACL-scoped to this container.
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHEPUkFe+2PobXLeXTbxsudwPxyHpVx5fQTPQ6U6hCSk"
-        # Owner laptop (phoenix), default identity there.
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDM/Ia8zA09Ak7M7QCDrlBXVxuSnSDilhlp73vPjRGTq fds@fds"
       ];
 
@@ -241,8 +234,6 @@ in {
         openFirewall = true;
       };
 
-      # Registration token from: headscale preauthkeys create --user personal --tags tag:nimbo
-      # Store it in ${secretsDir}/tailscale-authkey, then restart this unit.
       systemd.services.nimbo-tailscale = {
         description = "Join the Headscale tailnet as tag:nimbo";
         requires = ["tailscaled.service"];
@@ -252,11 +243,6 @@ in {
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
-          # Never block the container's boot: the login server lives on the host
-          # side of the veth (192.168.108.10), which the host configures in
-          # ExecStartPost, and that only runs after this container finishes
-          # booting. A boot-blocking join deadlocks the container against the
-          # host, so the timer below starts it once boot is done.
           TimeoutStartSec = "2min";
           Restart = "on-failure";
           RestartSec = "5min";
@@ -455,7 +441,6 @@ in {
       CPUQuota = "200%";
       MemoryMax = "2G";
       MemorySwapMax = "0";
-      # Container boot starts Docker lazily; keep a margin for systemd-nspawn.
       TimeoutStartSec = lib.mkForce "5min";
       TimeoutStopSec = lib.mkForce "45s";
     };

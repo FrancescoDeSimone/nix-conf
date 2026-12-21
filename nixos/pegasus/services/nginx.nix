@@ -118,6 +118,13 @@ in {
         client_header_timeout 10s;
         send_timeout 10s;
 
+        # Restore real client IP from the port 443 stream multiplexer and avoid
+        # leaking internal listener port 8443 in redirects.
+        set_real_ip_from 127.0.0.1;
+        set_real_ip_from ::1;
+        real_ip_header proxy_protocol;
+        port_in_redirect off;
+
         # Hide upstream server identity
         proxy_hide_header X-Powered-By;
         proxy_hide_header x-web-version;
