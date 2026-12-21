@@ -21,6 +21,8 @@ in {
         ripgrep
         fd
         unzip
+        tree-sitter
+        trash-cli
         nodejs_24
         python315
         go

@@ -24,6 +24,7 @@
     omnidiff
   ];
   xdg.enable = true;
+  xdg.configFile."wgetrc".text = "";
 
   # Automatic Home Manager garbage collection
   nix.gc = {
