@@ -392,7 +392,11 @@ in {
 
   services.nginx.virtualHosts."qbittorrent.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
     upstream = "http://127.0.0.1:${toString config.my.services.qui.port}/";
-    vhostConfig = nginxLib.largeTransferVhostConfig;
+    vhostConfig = nginxLib.mkVhostConfig {
+      csp = nginxLib.defaultAppCsp;
+      extraConfig = nginxLib.largeTransferTimeouts;
+      rules = nginxLib.sharedAppRules;
+    };
     websockets = true;
     locationExtraConfig = ''
       proxy_intercept_errors off;
