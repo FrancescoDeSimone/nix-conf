@@ -1,4 +1,9 @@
-{pkgs, ...}: {
+{pkgs, config, ...}: let
+  firefox =
+    if (config.programs ? firefox) && config.programs.firefox.enable
+    then "${config.programs.firefox.finalPackage}/bin/firefox"
+    else "firefox";
+in {
   home.packages = with pkgs; [
     jaro
   ];
@@ -24,7 +29,7 @@
 
     (bind
       #:pattern "^https?://.*"
-      #:program "firefox \"%f\"")
+      #:program "${firefox} \"%f\"")
 
     (bind
       #:pattern "text/.*"
@@ -55,17 +60,20 @@
       "x-scheme-handler/http" = ["jaro.desktop"];
       "x-scheme-handler/https" = ["jaro.desktop"];
       "text/html" = ["jaro.desktop"];
+      "application/xhtml+xml" = ["jaro.desktop"];
     };
   };
 
   xdg.configFile."mimeapps.list".force = true;
 
-  xdg.desktopEntries.jaro = {
-    name = "Jaro";
-    genericName = "Resource Opener";
-    exec = "jaro %U";
-    terminal = false;
-    categories = ["Utility"];
-    mimeType = ["x-scheme-handler/http" "x-scheme-handler/https"];
-  };
+  xdg.dataFile."applications/jaro.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Jaro
+    GenericName=Resource Opener
+    Exec=${pkgs.jaro}/bin/jaro %U
+    Terminal=false
+    Categories=Utility;
+    MimeType=x-scheme-handler/http;x-scheme-handler/https;text/html;application/xhtml+xml;
+  '';
 }
