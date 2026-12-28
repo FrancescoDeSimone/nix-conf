@@ -33,6 +33,8 @@ in {
       system = final.stdenv.hostPlatform.system;
       config = {
         allowUnfree = true;
+        # karakeep pins pnpm 11.27.0, which unstable marks with CVE-2026-151531/151532.
+        permittedInsecurePackages = ["pnpm-11.27.0"];
       };
     };
   };
