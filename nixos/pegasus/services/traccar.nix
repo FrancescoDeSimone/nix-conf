@@ -73,9 +73,6 @@ in {
     public = true;
     extraConfig = nginxLib.mkVhostConfig {
       extraConfig = ''
-        # The ingest locations (the random path IS the shared token;
-        # anything else 404s) come from the agenix-decrypted snippet —
-        # see the note at the top of this file.
         include ${config.age.secrets."owntracks-ingest".path};
       '';
       rules =

@@ -10,7 +10,7 @@ buildGoModule {
 
   src = inputs."adguard-exporter";
 
-  vendorHash = "sha256-js6xO/Sv42saeq2W7MWt7q0As6BvjglgothrT/Fv47E=";
+  vendorHash = "sha256-DYoGWB7b705YPyZjnujwheGt7KybC04rB+DgeVBTYtU=";
 
   ldflags = ["-s" "-w"];
 

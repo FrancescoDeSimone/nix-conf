@@ -18,11 +18,7 @@
 in
   buildGo127Module rec {
     pname = "typetype-downloader";
-    # The VERSION file is bumped per release; strip a stray trailing newline.
-    version = let
-      raw = builtins.readFile (inputs.typetype-downloader + "/VERSION");
-    in
-      lib.removeSuffix "\n" (lib.removeSuffix "\r" raw);
+    version = "1.24.1";
 
     src = inputs.typetype-downloader;
 
