@@ -13,9 +13,6 @@
   microbinUiInstance = "microbin-ui";
   microbinUpstream = "http://192.168.104.11:${toString config.my.services.microbin.port}";
   microbinRuntimeDir = "/run/anubis/anubis-${microbinUiInstance}";
-  bypassUiInstance = "bypass-ui";
-  bypassUpstream = "http://127.0.0.1:${toString config.my.services.bypass.port}";
-  bypassRuntimeDir = "/run/anubis/anubis-${bypassUiInstance}";
   itToolsUiInstance = "it-tools-ui";
   itToolsUpstream = "http://127.0.0.1:${toString config.my.services.it-tools.port}";
   itToolsRuntimeDir = "/run/anubis/anubis-${itToolsUiInstance}";
@@ -40,30 +37,28 @@ in {
       TARGET = gitUpstream;
       BIND = "${gitRuntimeDir}/anubis.sock";
       METRICS_BIND = "${gitRuntimeDir}/anubis-metrics.sock";
+      REDIRECT_DOMAINS = "git.${private.nginx.domain}";
     };
 
     instances.${pdfUiInstance}.settings = {
       TARGET = pdfUpstream;
       BIND = "${pdfRuntimeDir}/anubis.sock";
       METRICS_BIND = "${pdfRuntimeDir}/anubis-metrics.sock";
+      REDIRECT_DOMAINS = "pdf.${private.nginx.domain}";
     };
 
     instances.${microbinUiInstance}.settings = {
       TARGET = microbinUpstream;
       BIND = "${microbinRuntimeDir}/anubis.sock";
       METRICS_BIND = "${microbinRuntimeDir}/anubis-metrics.sock";
-    };
-
-    instances.${bypassUiInstance}.settings = {
-      TARGET = bypassUpstream;
-      BIND = "${bypassRuntimeDir}/anubis.sock";
-      METRICS_BIND = "${bypassRuntimeDir}/anubis-metrics.sock";
+      REDIRECT_DOMAINS = "paste.${private.nginx.domain}";
     };
 
     instances.${itToolsUiInstance}.settings = {
       TARGET = itToolsUpstream;
       BIND = "${itToolsRuntimeDir}/anubis.sock";
       METRICS_BIND = "${itToolsRuntimeDir}/anubis-metrics.sock";
+      REDIRECT_DOMAINS = "it-tools.${private.nginx.domain}";
     };
   };
 

@@ -5,6 +5,7 @@
   ...
 }: let
   itToolsInternalHost = "it-tools.pegasus.lan";
+  itToolsUiAnubisUpstream = "http://unix:${config.services.anubis.instances."it-tools-ui".settings.BIND}";
 
   # Fonts used by the figlet demo on the IT Tools landing page.
   figletFonts = pkgs.runCommand "figlet-fonts" {} ''
@@ -29,32 +30,41 @@
     } "$out/3x5.flf"
   '';
 
-  itToolsExtraConfig =
+  itToolsBaseConfig =
     nginxLib.defaultAppVhostConfig
     + ''
-      ${nginxLib.tailnetOnlyAccess}
       index index.html;
       location /fonts/ { alias ${figletFonts}/; }
     '';
+
+  itToolsInternalConfig = itToolsBaseConfig + nginxLib.tailnetOnlyAccess;
 in {
   services.nginx.virtualHosts = {
     "${itToolsInternalHost}" = {
       serverName = itToolsInternalHost;
       listen = [
         {
-          addr = "0.0.0.0";
+          addr = "127.0.0.1";
           port = config.my.services.it-tools.port;
         }
       ];
       root = "${pkgs.it-tools}/lib";
-      extraConfig = itToolsExtraConfig;
+      extraConfig = itToolsInternalConfig;
     };
 
     "it-tools.${nginxLib.internalDomain}" = {
       forceSSL = true;
       useACMEHost = nginxLib.internalDomain;
       root = "${pkgs.it-tools}/lib";
-      extraConfig = itToolsExtraConfig;
+      extraConfig = itToolsInternalConfig;
+    };
+
+    "it-tools.${nginxLib.domain}" = nginxLib.mkVhost {
+      public = true;
+      extraConfig = nginxLib.defaultAppVhostConfig;
+      locations = nginxLib.mkAnubisUiLocations {
+        anubisUpstream = itToolsUiAnubisUpstream;
+      };
     };
   };
 }
