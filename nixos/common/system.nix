@@ -34,6 +34,7 @@
       LC_TIME = "it_IT.UTF-8";
     };
   };
+  networking.nftables.enable = true;
   networking.networkmanager.enable = lib.mkDefault true;
 
   catppuccin.enable = true;

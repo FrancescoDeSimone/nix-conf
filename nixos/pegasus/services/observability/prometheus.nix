@@ -156,11 +156,11 @@
       name = "typetype";
       url = "http://192.168.106.11:${toString config.my.services.typetype.port}";
     }
-    {
-      name = "kasm";
-      url = "https://192.168.120.11";
-      module = "https_2xx";
-    }
+    # {
+    #   name = "kasm";
+    #   url = "https://192.168.120.11";
+    #   module = "https_2xx";
+    # }
   ];
   mkStaticScrape = name: port: {
     job_name = name;

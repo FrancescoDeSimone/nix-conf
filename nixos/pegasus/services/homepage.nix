@@ -116,12 +116,12 @@
       description = "Developer and IT toolkit";
       icon = "mdi-tools";
     };
-    kasm = {
-      name = "Kasm";
-      group = "Daily";
-      description = "Containerized workspaces";
-      icon = "mdi-desktop-classic";
-    };
+    # kasm = {
+    #   name = "Kasm";
+    #   group = "Daily";
+    #   description = "Containerized workspaces";
+    #   icon = "mdi-desktop-classic";
+    # };
     jellyfin = {
       name = "Jellyfin";
       group = "Media";
