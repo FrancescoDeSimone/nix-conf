@@ -14,8 +14,9 @@
     disko.inputs.nixpkgs.follows = "nixpkgs-unstable";
 
     # Aesthetics & Modules
-    headplane.url = "github:tale/headplane";
-    headplane.inputs.nixpkgs.follows = "nixpkgs";
+    # headplane: pegasus uses pkgs.unstable.headplane from nixpkgs-unstable.
+    # headplane.url = "github:tale/headplane";
+    # headplane.inputs.nixpkgs.follows = "nixpkgs";
     catppuccin.url = "github:catppuccin/nix/release-26.11";
     kickstart-nvim = {
       url = "github:FrancescoDeSimone/kickstart.nvim";
@@ -35,7 +36,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixpkgs-android.url = "github:NixOS/nixpkgs/nixos-24.05";
-    flake-utils.url = "github:numtide/flake-utils";
+    # flake-utils: not referenced anywhere in this flake.
+    # flake-utils.url = "github:numtide/flake-utils";
 
     # Rust Overlay
     rust-overlay.url = "github:oxalica/rust-overlay";
@@ -60,18 +62,18 @@
       url = "github:isamert/jaro";
       flake = false;
     };
-    thirteenft = {
-      url = "github:wasi-master/13ft?ref=main";
-      flake = false;
-    };
+    # thirteenft = {
+    #   url = "github:wasi-master/13ft?ref=main";
+    #   flake = false;
+    # };
     "adguard-exporter" = {
       url = "github:znandev/adguardexporter";
       flake = false;
     };
-    "lidarr-youtube-downloader" = {
-      url = "github:dmzoneill/lidarr-youtube-downloader";
-      flake = false;
-    };
+    # "lidarr-youtube-downloader" = {
+    #   url = "github:dmzoneill/lidarr-youtube-downloader";
+    #   flake = false;
+    # };
     p5aint = {
       url = "git+ssh://git@github.com/FrancescoDeSimone/p5aint?ref=single-file-compressed";
       flake = false;
@@ -139,7 +141,6 @@
       outputs.overlays.unstable-packages
       rust-overlay.overlays.default
       zig-overlay.overlays.default
-      inputs.headplane.overlays.default
       inputs.nix-amd-ai.overlays.default
       # MUST be last: carries arch support for Qwen3.8/qwen35, Muse Glimmer and
       # Nemotron (Mamba-2 hybrid) that neither nixos-26.05 nixpkgs nor the
@@ -160,9 +161,6 @@
               nixpkgs.hostPlatform = "x86_64-linux";
               nixpkgs.overlays = allOverlays;
               nixpkgs.config.allowUnfree = true;
-              nixpkgs.config.permittedInsecurePackages = [
-                "pnpm-9.15.9"
-              ];
             }
           ]
           ++ modules;

@@ -1,13 +1,12 @@
 {
   config,
   pkgs,
-  inputs,
   nginxLib,
   ...
 }: let
   hostPkgs = pkgs;
   routerPkg = pkgs.unstable._9router;
-  headroomPkg = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.headroom-ai;
+  headroomPkg = pkgs.headroom;
   routerPort = config.my.services._9router.port;
   headroomPort = 8787;
   hostAddress = "192.168.105.10";

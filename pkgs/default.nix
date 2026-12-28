@@ -11,14 +11,14 @@
   };
 
   basePackages = {
-    "13ft" = pkgs.callPackage ./13ft.nix {inherit inputs;};
+    # "13ft": bypass service is commented out in pegasus/services.nix.
+    # "13ft" = pkgs.callPackage ./13ft.nix {inherit inputs;};
     rofi-pass-wayland = pkgs.callPackage ./rofi-pass.nix {backend = "wayland";};
     clipvault = pkgs.callPackage ./clipvault.nix {inherit inputs;};
     jaro = pkgs.callPackage ./jaro.nix {inherit inputs;};
     adguard-exporter = pkgs.callPackage ./adguard-exporter.nix {inherit inputs;};
-    lidarr-youtube-downloader = pkgs.callPackage ./lidarr-youtube-downloader.nix {inherit inputs;};
-    chatto = pkgs.callPackage ./chatto.nix {inherit inputs;};
-    headroom-ai = pkgs.callPackage ./headroom-ai.nix {inherit inputs;};
+    # lidarr-youtube-downloader: service removed in f1cb751; input commented out.
+    # lidarr-youtube-downloader = pkgs.callPackage ./lidarr-youtube-downloader.nix {inherit inputs;};
     pass-securid = pkgs.callPackage ./pass-securid.nix {inherit inputs;};
     deemix = pkgs.callPackage ./deemix.nix {inherit inputs;};
     opengym-api = pkgs.callPackage ./opengym-api.nix {inherit inputs;};
@@ -40,7 +40,6 @@
       inherit inputs;
     };
     typetype-server = pkgs.callPackage ./typetype-server.nix {};
-    traccar = pkgs.callPackage ./traccar.nix {};
     typetype-token = pkgs.callPackage ./typetype-token.nix {};
     typetype-web = pkgs.callPackage ./typetype-web.nix {};
   };

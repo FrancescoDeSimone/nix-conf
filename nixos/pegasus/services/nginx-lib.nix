@@ -106,7 +106,8 @@
   rateLimitRules = ''
     # Rate and connection limits
     limit_req zone=general burst=50 nodelay;
-    limit_conn addr 20;
+    # 20 was too low for Grafana loads
+    limit_conn addr 100;
   '';
 
   mkVhostConfig = {
