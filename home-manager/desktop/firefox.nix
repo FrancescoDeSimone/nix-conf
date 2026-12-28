@@ -1,4 +1,4 @@
-{config, ...}: let
+{config, pkgs, osConfig, ...}: let
   lock-false = {
     Value = false;
     Status = "locked";
@@ -12,6 +12,34 @@ in {
     # package = pkgs.librewolf;
     enable = true;
     configPath = "${config.xdg.configHome}/mozilla/firefox";
+    # NixOS provides /run/opengl-driver via hardware.graphics; standalone
+    # Home Manager on Ubuntu does not and needs nixpkgs Mesa for WebGL.
+    package = let
+      base = pkgs.firefox;
+      hasSystemGl = osConfig != null && (osConfig.hardware.graphics.enable or false);
+      wrapWithGl = drv:
+        pkgs.symlinkJoin {
+          name = "firefox-gl";
+          paths = [drv];
+          nativeBuildInputs = [pkgs.makeWrapper];
+          postBuild = ''
+            rm -f $out/bin/firefox
+            makeWrapper ${drv}/bin/firefox $out/bin/firefox \
+              --prefix LD_LIBRARY_PATH : ${mesa}/lib \
+              --set LIBGL_DRIVERS_PATH ${mesa}/lib/dri \
+              --set GBM_BACKENDS_PATH ${mesa}/lib/gbm \
+              --set __EGL_VENDOR_LIBRARY_DIRS ${mesa}/share/glvnd/egl_vendor.d
+          '';
+        };
+      mesa = pkgs.mesa;
+    in
+      if hasSystemGl
+      then base
+      else
+        base
+        // {
+          override = pkgs.lib.mirrorFunctionArgs base.override (attrs: wrapWithGl (base.override attrs));
+        };
 
     # ---- POLICIES ----
     # Check about:policies#documentation for options.
@@ -95,6 +123,47 @@ in {
         # OneTab:
         "extension@one-tab.com" = {
           install_url = "https://addons.mozilla.org/firefox/downloads/file/4175239/onetab-1.83.xpi";
+          installation_mode = "force_installed";
+        };
+
+        # LibRedirect:
+        "7esoorv3@alefvanoon.anonaddy.me" = {
+          install_url = "https://addons.mozilla.org/firefox/downloads/file/5207393/libredirect-3.5.1.xpi";
+          installation_mode = "force_installed";
+        };
+        # Skip Google Redirect:
+        "skip-google-redirect@chandrion.com" = {
+          install_url = "https://addons.mozilla.org/firefox/downloads/file/4692171/skip_google_redirect-1.2.xpi";
+          installation_mode = "force_installed";
+        };
+        # Amazon Cart Links to Clipboard:
+        "amazon-cart-link@fdesi.local" = {
+          install_url = "https://addons.mozilla.org/firefox/downloads/file/4942648/amazon_cart_links_to_clipboard-1.0.0.xpi";
+          installation_mode = "force_installed";
+        };
+        # Consent-O-Matic:
+        "gdpr@cavi.au.dk" = {
+          install_url = "https://addons.mozilla.org/firefox/downloads/file/4515369/consent_o_matic-1.1.5.xpi";
+          installation_mode = "force_installed";
+        };
+        # Port Authority:
+        "{6c00218c-707a-4977-84cf-36df1cef310f}" = {
+          install_url = "https://addons.mozilla.org/firefox/downloads/file/4516988/port_authority-2.2.0.xpi";
+          installation_mode = "force_installed";
+        };
+        # Popupoff:
+        "{154cddeb-4c8b-4627-a478-c7e5b427ffdf}" = {
+          install_url = "https://addons.mozilla.org/firefox/downloads/file/4150911/popupoff-2.1.3.xpi";
+          installation_mode = "force_installed";
+        };
+        # Don't Track Me Google:
+        "dont-track-me-google@robwu.nl" = {
+          install_url = "https://addons.mozilla.org/firefox/downloads/file/4998037/dont_track_me_google1-4.30.xpi";
+          installation_mode = "force_installed";
+        };
+        # Facebook Container:
+        "@contain-facebook" = {
+          install_url = "https://addons.mozilla.org/firefox/downloads/file/4451874/facebook_container-2.3.12.xpi";
           installation_mode = "force_installed";
         };
       };
