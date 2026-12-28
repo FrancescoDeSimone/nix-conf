@@ -317,6 +317,14 @@
     exit 0
   '';
 in {
+  my.homepage.services.qbittorrent = {
+    name = "qBittorrent";
+    group = "Media";
+    description = "Torrent downloads";
+    icon = "mdi-download-network-outline";
+    host = "qbittorrent.${nginxLib.internalDomain}";
+  };
+
   services.qui = {
     enable = true;
     openFirewall = false;

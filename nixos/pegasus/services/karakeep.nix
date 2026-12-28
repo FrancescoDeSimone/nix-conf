@@ -4,6 +4,14 @@
   nginxLib,
   ...
 }: {
+  my.homepage.services.karakeep = {
+    name = "Karakeep";
+    group = "Daily";
+    description = "Saved links and knowledge";
+    icon = "mdi-bookmark-box-multiple-outline";
+    host = "karakeep.${nginxLib.internalDomain}";
+  };
+
   services.karakeep = {
     enable = true;
     package = pkgs.unstable.karakeep;

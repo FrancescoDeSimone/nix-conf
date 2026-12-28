@@ -23,6 +23,14 @@
   containerHostAddress = "192.168.108.10";
   containerLocalAddress = "192.168.108.11";
 in {
+  my.homepage.services.app = {
+    name = "Ghostiny";
+    group = "Daily";
+    description = "Ghostiny notes";
+    icon = "mdi-ghost-outline";
+    host = appHost;
+  };
+
   networking.nat = {
     enable = true;
     internalInterfaces = ["ve-nimbo"];

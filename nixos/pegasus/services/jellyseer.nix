@@ -13,6 +13,14 @@
     "/" = nginxLib.mkProxyLocation {upstream = seerrUpstream;};
   };
 in {
+  my.homepage.services.seerr = {
+    name = "Seerr";
+    group = "Media";
+    description = "Media requests";
+    icon = "mdi-movie-search-outline";
+    host = "seerr.${nginxLib.internalDomain}";
+  };
+
   services.seerr = {
     enable = true;
     port = config.my.services.seerr.port;

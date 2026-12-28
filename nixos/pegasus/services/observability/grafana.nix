@@ -33,6 +33,13 @@
     fi
   '';
 in {
+  my.homepage.services.grafana = {
+    name = "Grafana";
+    group = "Observability";
+    description = "Dashboards and alerts";
+    icon = "mdi-chart-donut-variant";
+    host = "grafana.${nginxLib.internalDomain}";
+  };
   services.grafana = {
     enable = true;
     settings = {

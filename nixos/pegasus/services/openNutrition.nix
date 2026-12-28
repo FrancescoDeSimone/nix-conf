@@ -4,6 +4,14 @@
   nginxLib,
   ...
 }: {
+  my.homepage.services.opennutrition = {
+    name = "openNutrition";
+    group = "Daily";
+    description = "Nutrition, supplements and body weight";
+    icon = "mdi-food-apple-outline";
+    host = "opennutrition.${private.nginx.domain}";
+  };
+
   imports = [../../../modules/nixos/openNutrition];
 
   my.services.openNutrition = {

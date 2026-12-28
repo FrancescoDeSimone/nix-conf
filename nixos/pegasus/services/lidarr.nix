@@ -3,6 +3,14 @@
   nginxLib,
   ...
 }: {
+  my.homepage.services.lidarr = {
+    name = "Lidarr";
+    group = "Media";
+    description = "Music library automation";
+    icon = "mdi-music-note-eighth";
+    host = "lidarr.${nginxLib.internalDomain}";
+  };
+
   services.lidarr = {
     enable = true;
     openFirewall = false;

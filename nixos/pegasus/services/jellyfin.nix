@@ -22,6 +22,14 @@
   };
   jellyfinProxyConfig = nginxLib.mkStreamingProxyConfig {connectTimeout = "10s";};
 in {
+  my.homepage.services.jellyfin = {
+    name = "Jellyfin";
+    group = "Media";
+    description = "Media streaming";
+    icon = "mdi-play-box-multiple-outline";
+    host = "jellyfin.${nginxLib.internalDomain}";
+  };
+
   services.jellyfin = {
     enable = true;
     openFirewall = false;

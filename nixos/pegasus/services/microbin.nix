@@ -15,6 +15,14 @@
   maxUnencryptedMB = 64;
   maxEncryptedMB = 16;
 in {
+  my.homepage.services.paste = {
+    name = "MicroBin";
+    group = "Utilities";
+    description = "Pastebin and file sharing";
+    icon = "mdi-content-paste";
+    host = "paste.${nginxLib.domain}";
+  };
+
   age.secrets."microbin-admin" = {
     file = ../../../secrets/microbin-admin.age;
     mode = "0400";

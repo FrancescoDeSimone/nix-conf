@@ -6,6 +6,14 @@
   gitUiAnubisUpstream = "http://unix:${config.services.anubis.instances."git-ui".settings.BIND}";
   gitUpstream = "http://192.168.200.11:${toString config.my.services.git.port}";
 in {
+  my.homepage.services.git = {
+    name = "Git";
+    group = "Daily";
+    description = "Self-hosted Git service";
+    icon = "mdi-source-repository";
+    host = "git.${nginxLib.internalDomain}";
+  };
+
   catppuccin.gitea = {
     enable = true;
     flavor = "mocha";

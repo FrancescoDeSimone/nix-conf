@@ -55,6 +55,20 @@
     }
   ];
 in {
+  my.homepage.services.adguard = {
+    name = "AdGuard";
+    group = "Network";
+    description = "DNS filtering and local resolver";
+    icon = "mdi-shield-check-outline";
+    host = "adguard.${nginxLib.internalDomain}";
+    widget = {
+      type = "adguard";
+      url = "http://127.0.0.1:${toString config.my.services.adguard.port}";
+      username = "admin";
+      password = "{{HOMEPAGE_VAR_ADGUARD_PASS}}";
+    };
+  };
+
   services.adguardhome = {
     enable = true;
     openFirewall = false;

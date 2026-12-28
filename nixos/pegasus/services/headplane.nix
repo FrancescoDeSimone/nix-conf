@@ -7,6 +7,14 @@
   headplaneDataPath = "/var/lib/headplane";
   headplaneCookieSecretPath = "${headplaneDataPath}/cookie_secret";
 in {
+  my.homepage.services.headplane = {
+    name = "Headplane";
+    group = "Network";
+    description = "Headscale admin panel";
+    icon = "mdi-cog-outline";
+    host = "headplane.${nginxLib.internalDomain}";
+  };
+
   services.headplane = {
     enable = true;
     package = pkgs.unstable.headplane;

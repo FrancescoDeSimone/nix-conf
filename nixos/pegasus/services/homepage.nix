@@ -16,230 +16,6 @@
 
   titleCase = s: lib.concatMapStringsSep " " capitalize (lib.splitString "-" s);
 
-  hiddenServices = [
-    "adguard-exporter"
-    "homepage"
-    "headscale"
-  ];
-
-  serviceOverrides = {
-    "9router" = {
-      name = "9Router";
-      group = "Utilities";
-      description = "AI provider router";
-      icon = "mdi-router-wireless";
-    };
-    app = {
-      name = "Ghostiny";
-      group = "Daily";
-      description = "Ghostiny notes";
-      icon = "mdi-ghost-outline";
-    };
-    deemix = {
-      name = "Deemix";
-      group = "Media";
-      description = "Music downloads";
-      icon = "mdi-music-box-multiple";
-    };
-    duplicati = {
-      name = "Duplicati";
-      group = "Utilities";
-      description = "Encrypted backups";
-      icon = "mdi-backup-restore";
-    };
-    paste = {
-      name = "MicroBin";
-      group = "Utilities";
-      description = "Pastebin and file sharing";
-      icon = "mdi-content-paste";
-    };
-    paint = {
-      name = "Paint";
-      group = "Daily";
-      description = "p5aint drawing app";
-      icon = "mdi-draw";
-    };
-    seerr = {
-      name = "Seerr";
-      group = "Media";
-      description = "Media requests";
-      icon = "mdi-movie-search-outline";
-    };
-    adguard = {
-      name = "AdGuard";
-      group = "Network";
-      description = "DNS filtering and local resolver";
-      icon = "mdi-shield-check-outline";
-      widget = {
-        type = "adguard";
-        url = "http://127.0.0.1:${toString config.my.services.adguard.port}";
-        username = "admin";
-        # Homepage proxies widget requests from the server on this host, so the
-        # password never reaches the browser. It comes from the agenix secret
-        # `adguard-admin` (see `environmentFiles` below).
-        password = "{{HOMEPAGE_VAR_ADGUARD_PASS}}";
-      };
-    };
-    # bypass = {
-    #   name = "Bypass";
-    #   group = "Network";
-    #   description = "Routing and access bypass";
-    #   icon = "mdi-swap-horizontal";
-    # };
-    filebrowser = {
-      name = "Filebrowser";
-      group = "Daily";
-      description = "Web file manager";
-      icon = "mdi-folder-multiple-outline";
-    };
-    git = {
-      name = "Git";
-      group = "Daily";
-      description = "Self-hosted Git service";
-      icon = "mdi-source-repository";
-    };
-    grafana = {
-      name = "Grafana";
-      group = "Observability";
-      description = "Dashboards and alerts";
-      icon = "mdi-chart-donut-variant";
-    };
-    headplane = {
-      name = "Headplane";
-      group = "Network";
-      description = "Headscale admin panel";
-      icon = "mdi-cog-outline";
-    };
-    it-tools = {
-      name = "IT Tools";
-      group = "Utilities";
-      description = "Developer and IT toolkit";
-      icon = "mdi-tools";
-    };
-    # kasm = {
-    #   name = "Kasm";
-    #   group = "Daily";
-    #   description = "Containerized workspaces";
-    #   icon = "mdi-desktop-classic";
-    # };
-    jellyfin = {
-      name = "Jellyfin";
-      group = "Media";
-      description = "Media streaming";
-      icon = "mdi-play-box-multiple-outline";
-    };
-    typetype = {
-      name = "TypeType";
-      group = "Media";
-      description = "Self-hosted video platform";
-      icon = "mdi-youtube-tv";
-    };
-    karakeep = {
-      name = "Karakeep";
-      group = "Daily";
-      description = "Saved links and knowledge";
-      icon = "mdi-bookmark-box-multiple-outline";
-    };
-    lidarr = {
-      name = "Lidarr";
-      group = "Media";
-      description = "Music library automation";
-      icon = "mdi-music-note-eighth";
-    };
-    opencloud = {
-      name = "OpenCloud";
-      group = "Daily";
-      description = "Remote cloud workspace";
-      icon = "mdi-cloud-outline";
-    };
-    opengym = {
-      name = "openGym";
-      group = "Daily";
-      description = "Gym and body-weight tracking";
-      icon = "mdi-dumbbell";
-    };
-    opennutrition = {
-      name = "openNutrition";
-      group = "Daily";
-      description = "Nutrition, supplements and body weight";
-      icon = "mdi-food-apple-outline";
-    };
-    medikeep = {
-      name = "MediKeep";
-      group = "Daily";
-      description = "Personal medical records";
-      icon = "mdi-medical-bag";
-    };
-    olivetin = {
-      name = "OliveTin";
-      group = "Utilities";
-      description = "Self-service server actions";
-      icon = "mdi-console";
-    };
-    pdf = {
-      name = "Stirling PDF";
-      group = "Utilities";
-      description = "PDF conversion and editing";
-      icon = "mdi-file-pdf-box";
-    };
-    prometheus = {
-      name = "Prometheus";
-      group = "Observability";
-      description = "Metrics collection";
-      icon = "mdi-fire-circle";
-      widget = {
-        type = "prometheus";
-        url = "http://127.0.0.1:${toString config.my.services.prometheus.port}";
-      };
-    };
-    prowlarr = {
-      name = "Prowlarr";
-      group = "Media";
-      description = "Indexer management";
-      icon = "mdi-radar";
-    };
-    qbittorrent = {
-      name = "qBittorrent";
-      group = "Media";
-      description = "Torrent downloads";
-      icon = "mdi-download-network-outline";
-    };
-    radarr = {
-      name = "Radarr";
-      group = "Media";
-      description = "Movie library automation";
-      icon = "mdi-movie-open-outline";
-    };
-    scrutiny = {
-      name = "Scrutiny";
-      group = "Observability";
-      description = "Disk health monitoring";
-      icon = "mdi-harddisk";
-      widget = {
-        type = "scrutiny";
-        url = "http://127.0.0.1:${toString config.my.services.scrutiny.port}";
-      };
-    };
-    sonarr = {
-      name = "Sonarr";
-      group = "Media";
-      description = "Series library automation";
-      icon = "mdi-television-classic";
-    };
-    speedtracker = {
-      name = "Speedtest Tracker";
-      group = "Observability";
-      description = "Internet performance history";
-      icon = "mdi-speedometer";
-    };
-    traccar = {
-      name = "Traccar";
-      group = "Daily";
-      description = "Phone location history";
-      icon = "mdi-map-marker-radius";
-    };
-  };
-
   groupOrder = [
     "Daily"
     "Media"
@@ -287,45 +63,28 @@
     };
   };
 
-  # Canonical public URLs without an internal twin get cards through here.
-  extraHosts = [
-    "opencloud.${private.nginx.domain}"
-    "typetype.${private.nginx.domain}"
-    "opengym.${private.nginx.domain}"
-    "opennutrition.${private.nginx.domain}"
-    "paste.${private.nginx.domain}"
-    "paint.${private.nginx.domain}"
-    "app.ghostiny.${private.nginx.domain}"
-  ];
-
-  serviceHostnames =
-    lib.sort (a: b: a < b) ((lib.attrNames lanHosts) ++ extraHosts);
-
-  serviceEntries = lib.sort (a: b: a.displayName < b.displayName) (map
-    (host: let
-      # First label: identical to before for internal hosts, and lets
-      # public canonical URLs match their serviceOverride too.
-      name = lib.head (lib.splitString "." host);
-      override = serviceOverrides.${name} or {};
-      displayName = override.name or (titleCase name);
-      widgetConfig = override.widget or {};
+  serviceEntries = lib.sort (a: b: a.displayName < b.displayName) (
+    lib.mapAttrsToList
+    (id: service: let
+      displayName = service.name;
+      widgetConfig = service.widget;
     in {
       inherit displayName;
-      group = override.group or "Other";
+      group = service.group;
       item = {
         "${displayName}" =
           {
-            id = name;
-            href = "https://${host}";
-            description = override.description or "${displayName} service";
-            icon = override.icon or "mdi-application-outline";
+            inherit id;
+            href = "https://${service.host}";
+            inherit (service) description icon;
           }
           // lib.optionalAttrs (widgetConfig != {}) {
             widget = widgetConfig;
           };
       };
     })
-    serviceHostnames);
+    config.my.homepage.services
+  );
 
   presentGroups = builtins.filter (group: builtins.elem group entryGroups) groupOrder;
 
@@ -364,14 +123,6 @@
     in
       lib.optional (items != []) {"${group}" = items;})
     groupOrder;
-
-  lanHosts =
-    lib.filterAttrs
-    (host: _: let
-      serviceName = lib.removeSuffix ".${private.nginx.internalDomain}" host;
-    in
-      lib.hasSuffix ".${private.nginx.internalDomain}" host && !(builtins.elem serviceName hiddenServices))
-    config.services.nginx.virtualHosts;
 in {
   systemd.services.homepage-dashboard.environment = {
     HOMEPAGE_ALLOWED_HOSTS = lib.mkForce "homepage.${private.nginx.internalDomain}";
@@ -382,9 +133,9 @@ in {
     openFirewall = false;
     listenPort = config.my.services.homepage.port;
     package = pkgs.unstable.homepage-dashboard;
-    # `HOMEPAGE_VAR_ADGUARD_PASS`, consumed by the AdGuard widget above, comes
-    # from the agenix secret `adguard-admin`; systemd reads the root-only file
-    # before dropping privileges to DynamicUser.
+    # `HOMEPAGE_VAR_ADGUARD_PASS`, consumed by the AdGuard widget in adguard.nix,
+    # comes from the agenix secret `adguard-admin`; systemd reads the root-only
+    # file before dropping privileges to DynamicUser.
     environmentFiles = [config.age.secrets."adguard-admin".path];
 
     settings = {

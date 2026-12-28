@@ -4,6 +4,14 @@
   nginxLib,
   ...
 }: {
+  my.homepage.services.opengym = {
+    name = "openGym";
+    group = "Daily";
+    description = "Gym and body-weight tracking";
+    icon = "mdi-dumbbell";
+    host = "opengym.${private.nginx.domain}";
+  };
+
   imports = [../../../modules/nixos/opengym];
 
   my.services.opengym = {

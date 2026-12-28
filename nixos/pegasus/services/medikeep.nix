@@ -12,6 +12,14 @@
   internalHost = "medikeep.${private.nginx.internalDomain}";
   hostPkgs = pkgs;
 in {
+  my.homepage.services.medikeep = {
+    name = "MediKeep";
+    group = "Daily";
+    description = "Personal medical records";
+    icon = "mdi-medical-bag";
+    host = "medikeep.${nginxLib.internalDomain}";
+  };
+
   networking.nat = {
     enable = true;
     internalInterfaces = ["ve-medikeep"];

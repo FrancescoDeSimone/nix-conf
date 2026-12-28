@@ -3,6 +3,14 @@
   nginxLib,
   ...
 }: {
+  my.homepage.services.deemix = {
+    name = "Deemix";
+    group = "Media";
+    description = "Music downloads";
+    icon = "mdi-music-box-multiple";
+    host = "deemix.${nginxLib.internalDomain}";
+  };
+
   imports = [../../../modules/nixos/deemix];
 
   my.services.deemix = {

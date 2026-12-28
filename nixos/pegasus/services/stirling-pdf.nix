@@ -5,6 +5,14 @@
 }: let
   pdfUiAnubisUpstream = "http://unix:${config.services.anubis.instances."pdf-ui".settings.BIND}";
 in {
+  my.homepage.services.pdf = {
+    name = "Stirling PDF";
+    group = "Utilities";
+    description = "PDF conversion and editing";
+    icon = "mdi-file-pdf-box";
+    host = "pdf.${nginxLib.internalDomain}";
+  };
+
   services.stirling-pdf = {
     enable = true;
     environment = {

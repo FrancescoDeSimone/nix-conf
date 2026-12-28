@@ -9,6 +9,14 @@
   dataDir = "/var/lib/speedtest-tracker";
   internalPort = config.my.services.speedtest-tracker.port;
 in {
+  my.homepage.services.speedtracker = {
+    name = "Speedtest Tracker";
+    group = "Observability";
+    description = "Internet performance history";
+    icon = "mdi-speedometer";
+    host = "speedtracker.${nginxLib.internalDomain}";
+  };
+
   systemd.services.phpfpm-speedtest-tracker = {
     serviceConfig.CapabilityBoundingSet = ["CAP_DAC_OVERRIDE"];
     preStart = "chown -R speedtest-tracker:speedtest-tracker /var/lib/speedtest-tracker/cache || true";

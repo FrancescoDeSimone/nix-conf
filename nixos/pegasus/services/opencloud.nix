@@ -37,6 +37,13 @@
     };
   };
 in {
+  my.homepage.services.opencloud = {
+    name = "OpenCloud";
+    group = "Daily";
+    description = "Remote cloud workspace";
+    icon = "mdi-cloud-outline";
+    host = "opencloud.${private.nginx.domain}";
+  };
   networking.nat = {
     enable = true;
     internalInterfaces = ["ve-opencloud"];

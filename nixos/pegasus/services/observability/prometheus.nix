@@ -167,6 +167,17 @@
     static_configs = [{targets = ["127.0.0.1:${toString port}"];}];
   };
 in {
+  my.homepage.services.prometheus = {
+    name = "Prometheus";
+    group = "Observability";
+    description = "Metrics collection";
+    icon = "mdi-fire-circle";
+    host = "prometheus.${nginxLib.internalDomain}";
+    widget = {
+      type = "prometheus";
+      url = "http://127.0.0.1:${toString config.my.services.prometheus.port}";
+    };
+  };
   services.prometheus = {
     enable = true;
     extraFlags = ["--storage.tsdb.retention.size=2GB"];

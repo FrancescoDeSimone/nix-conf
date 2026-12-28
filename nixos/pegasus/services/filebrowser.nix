@@ -3,6 +3,14 @@
   nginxLib,
   ...
 }: {
+  my.homepage.services.filebrowser = {
+    name = "Filebrowser";
+    group = "Daily";
+    description = "Web file manager";
+    icon = "mdi-folder-multiple-outline";
+    host = "filebrowser.${nginxLib.internalDomain}";
+  };
+
   services.filebrowser = {
     enable = true;
     user = "root";

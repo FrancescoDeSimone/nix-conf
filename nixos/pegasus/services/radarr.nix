@@ -3,6 +3,14 @@
   nginxLib,
   ...
 }: {
+  my.homepage.services.radarr = {
+    name = "Radarr";
+    group = "Media";
+    description = "Movie library automation";
+    icon = "mdi-movie-open-outline";
+    host = "radarr.${nginxLib.internalDomain}";
+  };
+
   services.radarr = {
     enable = true;
     settings.server.port = config.my.services.radarr.port;

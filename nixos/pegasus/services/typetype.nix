@@ -20,6 +20,14 @@
 
   publicDomain = "typetype.${private.nginx.domain}";
 in {
+  my.homepage.services.typetype = {
+    name = "TypeType";
+    group = "Media";
+    description = "Self-hosted video platform";
+    icon = "mdi-youtube-tv";
+    host = publicDomain;
+  };
+
   imports = [./typetype-nginx.nix];
 
   networking.nat = {

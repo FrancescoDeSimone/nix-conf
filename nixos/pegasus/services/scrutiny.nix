@@ -7,6 +7,18 @@
   scrutinyApi = "http://127.0.0.1:${toString config.my.services.scrutiny.port}";
   exporterPort = config.my.services.scrutiny.exporter;
 in {
+  my.homepage.services.scrutiny = {
+    name = "Scrutiny";
+    group = "Observability";
+    description = "Disk health monitoring";
+    icon = "mdi-harddisk";
+    host = "scrutiny.${nginxLib.internalDomain}";
+    widget = {
+      type = "scrutiny";
+      url = "http://127.0.0.1:${toString config.my.services.scrutiny.port}";
+    };
+  };
+
   services.scrutiny = {
     enable = true;
     settings = {

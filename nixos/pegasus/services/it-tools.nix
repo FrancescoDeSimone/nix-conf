@@ -39,6 +39,14 @@
 
   itToolsInternalConfig = itToolsBaseConfig + nginxLib.tailnetOnlyAccess;
 in {
+  my.homepage.services.it-tools = {
+    name = "IT Tools";
+    group = "Utilities";
+    description = "Developer and IT toolkit";
+    icon = "mdi-tools";
+    host = "it-tools.${nginxLib.internalDomain}";
+  };
+
   services.nginx.virtualHosts = {
     "${itToolsInternalHost}" = {
       serverName = itToolsInternalHost;

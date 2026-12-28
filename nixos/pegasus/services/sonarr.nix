@@ -3,6 +3,14 @@
   nginxLib,
   ...
 }: {
+  my.homepage.services.sonarr = {
+    name = "Sonarr";
+    group = "Media";
+    description = "Series library automation";
+    icon = "mdi-television-classic";
+    host = "sonarr.${nginxLib.internalDomain}";
+  };
+
   services.sonarr = {
     enable = true;
     openFirewall = false;

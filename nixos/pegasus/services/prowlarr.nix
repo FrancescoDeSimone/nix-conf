@@ -4,6 +4,14 @@
   nginxLib,
   ...
 }: {
+  my.homepage.services.prowlarr = {
+    name = "Prowlarr";
+    group = "Media";
+    description = "Indexer management";
+    icon = "mdi-radar";
+    host = "prowlarr.${nginxLib.internalDomain}";
+  };
+
   services.prowlarr = {
     package = pkgs.unstable.prowlarr;
     enable = true;

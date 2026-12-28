@@ -8,6 +8,14 @@
   hostAddress = "192.168.101.10";
   localAddress = "192.168.101.11";
 in {
+  my.homepage.services.traccar = {
+    name = "Traccar";
+    group = "Daily";
+    description = "Phone location history";
+    icon = "mdi-map-marker-radius";
+    host = "traccar.${nginxLib.internalDomain}";
+  };
+
   networking.nat = {
     enable = true;
     internalInterfaces = ["ve-traccar"];

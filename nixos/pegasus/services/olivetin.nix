@@ -4,6 +4,14 @@
   nginxLib,
   ...
 }: {
+  my.homepage.services.olivetin = {
+    name = "OliveTin";
+    group = "Utilities";
+    description = "Self-service server actions";
+    icon = "mdi-console";
+    host = "olivetin.${nginxLib.internalDomain}";
+  };
+
   services.olivetin = {
     enable = true;
     package = pkgs.olivetin-3k;

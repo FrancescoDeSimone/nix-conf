@@ -1,6 +1,7 @@
 {
   imports = [
     ./services/ports.nix
+    ./services/homepage-lib.nix
     ./services/observability
     ./services/anubis.nix
     # ./services/docker.nix

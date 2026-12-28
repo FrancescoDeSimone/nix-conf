@@ -16,6 +16,14 @@
 
   openaiApiUrl = "https://api.openai.com";
 in {
+  my.homepage.services."9router" = {
+    name = "9Router";
+    group = "Utilities";
+    description = "AI provider router";
+    icon = "mdi-router-wireless";
+    host = "9router.${nginxLib.internalDomain}";
+  };
+
   networking.nat = {
     enable = true;
     internalInterfaces = ["ve-9router"];
