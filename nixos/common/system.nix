@@ -40,6 +40,8 @@
   catppuccin.enable = true;
   catppuccin.autoEnable = true;
 
+  home-manager.backupFileExtension = "backup";
+
   programs.nix-ld = {
     enable = true;
     libraries = with pkgs; [
