@@ -29,16 +29,16 @@
     hashedPasswordFile = config.age.secrets.user-password.path;
   };
 
-  age.identityPaths = ["/home/fdesi/.ssh/id_rsa"];
+  age.identityPaths = ["/home/fdesi/.config/age/agenix-pq-identity"];
   age.secrets = {
-    user-password.file = ../../secrets/legacy/user-password.age;
+    user-password.file = ../../secrets/user-password.age;
     gpg-key = {
-      file = ../../secrets/legacy/gpg-key.age;
+      file = ../../secrets/gpg-key.age;
       owner = "fdesi";
       mode = "600";
     };
     wifi = {
-      file = ../../secrets/legacy/wifi.age;
+      file = ../../secrets/wifi.age;
       path = "/etc/NetworkManager/system-connections/wifi.nmconnection";
       mode = "600";
     };

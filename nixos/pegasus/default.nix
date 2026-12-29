@@ -23,11 +23,7 @@
   };
   security.tpm2.enable = false;
 
-  age.identityPaths = [
-    "/home/thinkcentre/.config/age/pegasus-agenix-pq-identity"
-    "/etc/ssh/ssh_host_rsa_key"
-    "/etc/ssh/ssh_host_ed25519_key"
-  ];
+  age.identityPaths = ["/home/thinkcentre/.config/age/agenix-pq-identity"];
 
   age.secrets = {
     provider.file = ../../secrets/provider.age;
