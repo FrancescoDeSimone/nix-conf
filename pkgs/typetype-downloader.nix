@@ -18,7 +18,7 @@
 in
   buildGo127Module rec {
     pname = "typetype-downloader";
-    version = "1.24.1";
+    version = "1.25.0";
 
     src = inputs.typetype-downloader;
 

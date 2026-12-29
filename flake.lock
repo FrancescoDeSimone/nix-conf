@@ -1008,6 +1008,7 @@
       },
       "original": {
         "owner": "TypeType-Video",
+        "ref": "v1.25.0-rc.1",
         "repo": "TypeType-Downloader",
         "type": "github"
       }

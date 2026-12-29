@@ -350,9 +350,9 @@ in {
           // {
             DISPLAY = ":99";
             NODE_ENV = "production";
-            TYPE_TYPE_BUILD_VERSION = "1.24.1";
-            TYPE_TYPE_BUILD_REVISION = "b4d7f0421471ef3333d32dad00dd872639dd78d3";
-            TYPE_TYPE_BUILD_TIME = "2026-12-20T09:42:09Z";
+            TYPE_TYPE_BUILD_VERSION = "1.25.0-rc.2";
+            TYPE_TYPE_BUILD_REVISION = "aeac56fc56f58cb0683acaeecfecf6d76a4d2e77";
+            TYPE_TYPE_BUILD_TIME = "2026-12-27T17:00:08Z";
             YOUTUBE_REMOTE_LOGIN_ENABLED = "false";
             YOUTUBE_REMOTE_LOGIN_INTERNAL_TOKEN_FILE = "${secrets}/youtube_remote_login_internal_token";
             YOUTUBE_REMOTE_LOGIN_CALLBACK_ORIGIN = "http://127.0.0.1:${toString serverPort}";

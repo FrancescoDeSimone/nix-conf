@@ -97,7 +97,7 @@
     # TypeType downloader is source-built; the server/token/web bundles come
     # from digest-pinned official images (pkgs/typetype-*.nix).
     typetype-downloader = {
-      url = "github:TypeType-Video/TypeType-Downloader";
+      url = "github:TypeType-Video/TypeType-Downloader/v1.25.0-rc.1";
       flake = false;
     };
 

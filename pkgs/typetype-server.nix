@@ -11,15 +11,15 @@
     # release) with the Go server, published as typetype-server-go: one
     # static binary at /ko-app/typetype-server in a distroless/ko image.
     imageName = "ghcr.io/typetype-video/typetype-server-go";
-    # TypeType 1.24.1: regenerate with the skopeo inspect command in
+    # TypeType 1.25.0-rc.15: regenerate with the skopeo inspect command in
     # pkgs/typetype-rootfs.nix.
-    imageDigest = "sha256:e7ad7eccd6841bb7840c6e57eb5c4cedfdc4336230dbd0594b21d77d4a99bd52";
-    sha256 = "sha256-YnEoXub2efSMZs2ffT05IbkBHIonhWmqWK/mHsWhn4I=";
+    imageDigest = "sha256:435c622d2f621c48f26fe27fa94acfe5dde3a6f371a89582cf5f696b913b908d";
+    sha256 = "sha256-uWiWcdKhvjIST19Xiv3LKBbaso+VXA0rM0Z3lMv14EQ=";
   };
 in
   stdenvNoCC.mkDerivation {
     pname = "typetype-server";
-    version = "1.24.1";
+    version = "1.25.0-rc.15";
 
     dontUnpack = true;
 
@@ -31,7 +31,7 @@ in
     '';
 
     # The binary embeds its build stamp; the digest pins byte-identical layers.
-    passthru.imageDigest = "e7ad7eccd6841bb7840c6e57eb5c4cedfdc4336230dbd0594b21d77d4a99bd52";
+    passthru.imageDigest = "435c622d2f621c48f26fe27fa94acfe5dde3a6f371a89582cf5f696b913b908d";
 
     meta = {
       description = "TypeType self-hosted video platform API server (pinned image artifact)";
