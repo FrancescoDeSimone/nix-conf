@@ -13,13 +13,15 @@
   basePackages = {
     # "13ft": bypass service is commented out in pegasus/services.nix.
     # "13ft" = pkgs.callPackage ./13ft.nix {inherit inputs;};
-    rofi-pass-wayland = pkgs.callPackage ./rofi-pass.nix {backend = "wayland";};
+    rofi-gopass = pkgs.callPackage ./rofi-gopass.nix {gopass = pkgs.unstable.gopass;};
+    gp-tui = pkgs.callPackage ./gp-tui.nix {gopass = pkgs.unstable.gopass;};
+    gopass-securid = pkgs.callPackage ./gopass-securid.nix {inherit inputs; gopass = pkgs.unstable.gopass;};
+    git-remote-sealed = pkgs.callPackage ./git-remote-sealed.nix {};
     clipvault = pkgs.callPackage ./clipvault.nix {inherit inputs;};
     jaro = pkgs.callPackage ./jaro.nix {inherit inputs;};
     adguard-exporter = pkgs.callPackage ./adguard-exporter.nix {inherit inputs;};
     # lidarr-youtube-downloader: service removed in f1cb751; input commented out.
     # lidarr-youtube-downloader = pkgs.callPackage ./lidarr-youtube-downloader.nix {inherit inputs;};
-    pass-securid = pkgs.callPackage ./pass-securid.nix {inherit inputs;};
     deemix = pkgs.callPackage ./deemix.nix {inherit inputs;};
     opengym-api = pkgs.callPackage ./opengym-api.nix {inherit inputs;};
     opengym-frontend = pkgs.callPackage ./opengym-frontend.nix {inherit inputs;};

@@ -1,5 +1,5 @@
 {pkgs, ...}: {
-  home.packages = [pkgs.rofi-pass-wayland];
+  home.packages = [pkgs.rofi-gopass];
 
   programs.rofi = {
     enable = true;

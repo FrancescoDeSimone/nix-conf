@@ -1,0 +1,163 @@
+diff --git a/internal/gopass/service.go b/internal/gopass/service.go
+index 4a219fd..f7da4ee 100644
+--- a/internal/gopass/service.go
++++ b/internal/gopass/service.go
+@@ -20,6 +20,7 @@ type Service interface {
+ 	CreateCommand(ctx context.Context, path string) *exec.Cmd
+ 	GenerateCommand(ctx context.Context, request GenerateRequest) (*exec.Cmd, error)
+ 	Copy(ctx context.Context, path string) error
++	CopyOTP(ctx context.Context, path string) error
+ 	Delete(ctx context.Context, path string) error
+ 	Move(ctx context.Context, sourcePath, destinationPath string) error
+ }
+@@ -83,20 +84,31 @@ func (CLIService) SyncCommand(ctx context.Context) *exec.Cmd {
+ 	return exec.CommandContext(ctx, "gopass", "sync")
+ }
+ 
+-// ShowMasked returns the entry content with the first line hidden.
+-// This keeps the password secret while still showing additional metadata.
++// ShowMasked returns the entry content with the first line hidden and
++// OTP/passkey lines masked. This keeps secrets out of the preview.
+ func (service CLIService) ShowMasked(ctx context.Context, path string) (string, error) {
+ 	content, err := service.Show(ctx, path)
+ 	if err != nil {
+ 		return "", err
+ 	}
+ 
+-	lines := strings.SplitN(content, "\n", 2)
+-	if len(lines) > 1 {
+-		return "********\n" + lines[1], nil
++	lines := strings.Split(content, "\n")
++	for i, line := range lines {
++		if i == 0 {
++			lines[i] = "********"
++			continue
++		}
++
++		trimmed := strings.ToLower(strings.TrimSpace(line))
++		if strings.HasPrefix(trimmed, "otpauth://") ||
++			strings.HasPrefix(trimmed, "totp:") ||
++			strings.HasPrefix(trimmed, "hotp:") ||
++			strings.HasPrefix(trimmed, "passkey:") {
++			lines[i] = "********"
++		}
+ 	}
+ 
+-	return "********", nil
++	return strings.Join(lines, "\n"), nil
+ }
+ 
+ // EditCommand returns an interactive gopass edit process for an entry.
+@@ -128,6 +140,15 @@ func (CLIService) Copy(ctx context.Context, path string) error {
+ 	return nil
+ }
+ 
++// CopyOTP delegates OTP clipboard handling to gopass.
++func (CLIService) CopyOTP(ctx context.Context, path string) error {
++	if _, err := runGopass(ctx, "otp", "-c", "--", path); err != nil {
++		return err
++	}
++
++	return nil
++}
++
+ // Delete removes an entry through gopass.
+ func (CLIService) Delete(ctx context.Context, path string) error {
+ 	if _, err := runGopass(ctx, "rm", "-f", "--", path); err != nil {
+diff --git a/internal/ui/actions.go b/internal/ui/actions.go
+index 6f31634..fad154c 100644
+--- a/internal/ui/actions.go
++++ b/internal/ui/actions.go
+@@ -51,6 +51,15 @@ func (m *Model) copyCurrentEntry() tea.Cmd {
+ 	return copyEntryCmd(m.service, node.Path)
+ }
+ 
++func (m *Model) copyCurrentOTP() tea.Cmd {
++	node := m.currentNode()
++	if node == nil || node.IsDir {
++		return nil
++	}
++
++	return copyOTPEntryCmd(m.service, node.Path)
++}
++
+ func (m *Model) editCurrentEntry() tea.Cmd {
+ 	node := m.currentNode()
+ 	if node == nil || node.IsDir {
+diff --git a/internal/ui/commands.go b/internal/ui/commands.go
+index 107c5d8..6f20d2f 100644
+--- a/internal/ui/commands.go
++++ b/internal/ui/commands.go
+@@ -43,6 +43,13 @@ func copyEntryCmd(service gopass.Service, entryPath string) tea.Cmd {
+ 	}
+ }
+ 
++func copyOTPEntryCmd(service gopass.Service, entryPath string) tea.Cmd {
++	return func() tea.Msg {
++		ctx := context.Background()
++		return copyCompletedMsg{path: entryPath, err: service.CopyOTP(ctx, entryPath)}
++	}
++}
++
+ func editEntryCmd(service gopass.Service, entryPath string) tea.Cmd {
+ 	ctx := context.Background()
+ 	command := service.EditCommand(ctx, entryPath)
+diff --git a/internal/ui/input_test.go b/internal/ui/input_test.go
+index a135776..fa91bbd 100644
+--- a/internal/ui/input_test.go
++++ b/internal/ui/input_test.go
+@@ -64,6 +64,9 @@ func (f *fakeService) GenerateCommand(ctx context.Context, request gopass.Genera
+ 	return exec.CommandContext(ctx, "true"), nil
+ }
+ func (fakeService) Copy(context.Context, string) error { return errors.New("not implemented") }
++func (fakeService) CopyOTP(context.Context, string) error {
++	return errors.New("not implemented")
++}
+ func (f *fakeService) Delete(_ context.Context, path string) error {
+ 	if err := f.deleteErrs[path]; err != nil {
+ 		return err
+diff --git a/internal/ui/model.go b/internal/ui/model.go
+index b6df521..63b0a54 100644
+--- a/internal/ui/model.go
++++ b/internal/ui/model.go
+@@ -354,6 +354,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+ 		case "c":
+ 			cmd = m.copyCurrentEntry()
+ 
++		case "o":
++			cmd = m.copyCurrentOTP()
++
+ 		case "e":
+ 			cmd = m.editCurrentEntry()
+ 
+diff --git a/internal/ui/view_sections.go b/internal/ui/view_sections.go
+index 35b282d..2350034 100644
+--- a/internal/ui/view_sections.go
++++ b/internal/ui/view_sections.go
+@@ -291,6 +291,7 @@ func (m Model) renderHelpPanel() string {
+ 		"  R             Rename or move current entry",
+ 		"  e             Edit current entry",
+ 		"  c             Copy current entry",
++		"  o             Copy current entry OTP",
+ 		"  p             Reveal / hide password preview",
+ 		"  d             Delete current or selected entries",
+ 		"",
+diff --git a/main.go b/main.go
+index 4c3863e..38796d2 100644
+--- a/main.go
++++ b/main.go
+@@ -15,6 +15,14 @@ import (
+ )
+ 
+ func main() {
++	if len(os.Args) > 1 {
++		switch os.Args[1] {
++		case "-h", "--help":
++			fmt.Println("gp-tui - terminal UI for gopass")
++			return
++		}
++	}
++
+ 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+ 	defer stop()
+ 

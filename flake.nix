@@ -192,7 +192,7 @@
 
     # Standard outputs
     # packages = forEachSystem (pkgs: import ./pkgs {inherit pkgs;});
-    packages = forEachSystem (pkgs: import ./pkgs {inherit pkgs inputs;});
+    packages = lib.genAttrs systems (system: import ./pkgs {pkgs = pkgsFor system; inherit inputs;});
     formatter = forEachSystem (pkgs: pkgs.nixpkgs-fmt);
     overlays = import ./overlays {inherit inputs;};
     nixosModules =

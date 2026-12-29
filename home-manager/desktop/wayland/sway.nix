@@ -496,7 +496,7 @@ in {
           "Control+Shift+Escape" = "exec ${pkgs.foot}/bin/foot -- ${pkgs.htop}/bin/htop";
           "Mod4+Return" = "exec ${pkgs.foot}/bin/foot";
           "Mod4+b" = "exec $HOME/.nix-profile/bin/firefox";
-          "Mod4+Control+Shift+d" = "exec ${pkgs.rofi-pass-wayland}/bin/rofi-pass";
+          "Mod4+Control+Shift+d" = "exec ${pkgs.rofi-gopass}/bin/rofi-gopass";
           "Mod4+d" = "exec ${config.programs.rofi.package}/bin/rofi -show drun";
           "Mod4+c" = "exec ${config.programs.rofi.package}/bin/rofi -show calc";
           "Mod4+space" = "exec ${pkgs.dunst}/bin/dunstctl close-all";

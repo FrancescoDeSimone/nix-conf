@@ -55,6 +55,10 @@
       }
     ];
     initContent = ''
+      if (( $+functions[_gopass] )); then
+        compdef _gopass pass
+      fi
+
       autoload -Uz up-line-or-beginning-search down-line-or-beginning-search edit-command-line
       bindkey '^[[A' history-substring-search-up
       bindkey '^[[B' history-substring-search-down
