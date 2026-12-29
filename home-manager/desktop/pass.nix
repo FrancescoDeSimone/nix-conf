@@ -53,6 +53,13 @@
     exec "$GOPASS" show --noparsing -- "$entry"
   '';
 in {
+  # gopass's age backend reads ~/.gnupg/gpg-agent.conf directly (it ignores
+  # GNUPGHOME), so keep the pinentry path there even though GNUPGHOME points
+  # at ~/.local/share/gnupg on this system.
+  home.file.".gnupg/gpg-agent.conf".text = ''
+    pinentry-program ${pkgs.pinentry-rofi}/bin/pinentry-rofi
+  '';
+
   # Git config in XDG path: user identity, sealed remote identity, and
   # readable plaintext diffs of encrypted *.age files.
   home.file.".config/git/config".text = ''
