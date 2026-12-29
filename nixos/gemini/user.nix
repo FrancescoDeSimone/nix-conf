@@ -31,14 +31,14 @@
 
   age.identityPaths = ["/home/fdesi/.ssh/id_rsa"];
   age.secrets = {
-    user-password.file = ../../secrets/user-password.age;
+    user-password.file = ../../secrets/legacy/user-password.age;
     gpg-key = {
-      file = ../../secrets/gpg-key.age;
+      file = ../../secrets/legacy/gpg-key.age;
       owner = "fdesi";
       mode = "600";
     };
     wifi = {
-      file = ../../secrets/wifi.age;
+      file = ../../secrets/legacy/wifi.age;
       path = "/etc/NetworkManager/system-connections/wifi.nmconnection";
       mode = "600";
     };

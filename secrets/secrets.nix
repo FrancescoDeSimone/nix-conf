@@ -1,14 +1,10 @@
 let
-  keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEBOniBU67Ms4nRqq/iF+OVLM5Oj9nGNz5GamFfrQbIz root@nixos"
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJC595GzeQlQEx/GA4i10xY3VTjegjCVyHQ9Zz2xvPPx"
-    # TODO(capricorn): add the capricorn recipient pubkey here once the machine
-    # generates an age identity during install, then run `agenix rekey` (or the
-    # repo's rekey step) so the .age files also carry capricorn's key.
-  ];
+  phoenixPqKey = builtins.readFile ./phoenix-pq.pub;
+  pegasusPqKey = builtins.readFile ./pegasus-pq.pub;
 
-  phoenixKeys = [
-    "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCKZc6GLae5vmRYjb78j1jJaHyCqMcQcTiEBJpVSIyHsjKS9UoGCDe3I8MXrkB+cdTCGexG+xifKi/ZoxgcJyIRx3dZgdTNiDwmgMsSqpxBuyhBWFMLM0GWWXcK48VCBxOADNgGepTVv28tzaCXYFNJfFpeq+pmveU84m3258JD60fAMyn4pxyokMoWanZ0KRHE+B/TIfRW4X8M+GXr//aAgAR5YVCM/zNhEfojrGMV5eGMzgPPaZLA719Z2sNqvZ/pSGUM+x8jLv4oTrUvmStNhtpicoIMDOwlHalHtxpJ4Cda6U5cggpfQiUppyhSBbhVBvyFLLH7zmUuRckmQdew47W9o2EAIHJ6KNEQ1UcbhkCrpxXkHwYE2SNnXE+We84uLR7D+HJzcIq2QD5akHSvaacOyH5GCEziRvMNNNwtHCfh7m8bUaZmSCCbvfkgpCNM6z5XOP1Zc79tLcMbXIusHTZ+wwMuugn6IW6HVZdED5upbCZTQlt6um9m+u4+zI0= fdesi@fdesi-ws"
+  keys = [
+    phoenixPqKey
+    pegasusPqKey
   ];
 in {
   "provider.age".publicKeys = keys;
@@ -39,5 +35,5 @@ in {
   "speedtest-admin.age".publicKeys = keys;
   "nimbo-smtp.age".publicKeys = keys;
   "ssh-config-personal.age".publicKeys = keys;
-  "ssh-config-work.age".publicKeys = phoenixKeys;
+  "ssh-config-work.age".publicKeys = [phoenixPqKey];
 }

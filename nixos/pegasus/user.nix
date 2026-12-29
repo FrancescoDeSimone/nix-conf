@@ -16,7 +16,10 @@
   users.groups.thinkcentre = {};
 
   home-manager = {
-    extraSpecialArgs = {inherit inputs outputs;};
+    extraSpecialArgs = {
+      inherit inputs outputs;
+      host = "pegasus";
+    };
     useGlobalPkgs = true;
     useUserPackages = false;
     users.thinkcentre = {
