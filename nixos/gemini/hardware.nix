@@ -57,6 +57,12 @@
   services.blueman.enable = true;
   services.power-profiles-daemon.enable = true;
 
+  # Wake-on-LAN from S5 on enp2s0; USB wakeup lets external keyboard resume.
+  networking.interfaces.enp2s0.wakeOnLan.enable = true;
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="usb", TEST=="power/wakeup", ATTR{power/wakeup}="enabled"
+  '';
+
   security.tpm2 = {
     enable = true;
     pkcs11.enable = true;
