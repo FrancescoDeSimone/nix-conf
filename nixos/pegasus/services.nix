@@ -10,6 +10,7 @@
     ./services/homepage.nix
     ./services/jellyfin.nix
     ./services/jellyseer.nix
+    ./services/tdarr.nix
     ./services/opencloud.nix
     ./services/traccar.nix
     ./services/typetype.nix

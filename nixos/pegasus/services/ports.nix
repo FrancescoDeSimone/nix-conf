@@ -46,6 +46,7 @@ in {
     radarr = mkServiceWithExporter 7878 9707;
     lidarr = mkServiceWithExporter 8686 8687;
     prowlarr = mkServiceWithExporter 9696 9697;
+    tdarr = mkService 8265;
     readarr = mkServiceWithExporter 8787 8788;
     bazarr = mkServiceWithExporter 6767 6768;
     # Registry label for the container-internal API port; the web UI itself

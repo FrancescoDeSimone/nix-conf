@@ -99,6 +99,18 @@
       file = ../../secrets/nimbo-smtp.age;
       mode = "0400";
     };
+    "tdarr-server-env" = {
+      file = ../../secrets/tdarr-server-env.age;
+      owner = "thinkcentre";
+      group = "thinkcentre";
+      mode = "0400";
+    };
+    "tdarr-node-env" = {
+      file = ../../secrets/tdarr-node-env.age;
+      owner = "thinkcentre";
+      group = "thinkcentre";
+      mode = "0400";
+    };
   };
 
   systemd = {

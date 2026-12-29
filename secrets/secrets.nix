@@ -36,4 +36,6 @@ in {
   "nimbo-smtp.age".publicKeys = keys;
   "ssh-config-personal.age".publicKeys = keys;
   "ssh-config-work.age".publicKeys = [phoenixPqKey];
+  "tdarr-server-env.age".publicKeys = keys;
+  "tdarr-node-env.age".publicKeys = keys;
 }
