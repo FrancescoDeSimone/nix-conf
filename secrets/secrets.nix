@@ -6,6 +6,10 @@ let
     # generates an age identity during install, then run `agenix rekey` (or the
     # repo's rekey step) so the .age files also carry capricorn's key.
   ];
+
+  phoenixKeys = [
+    "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCKZc6GLae5vmRYjb78j1jJaHyCqMcQcTiEBJpVSIyHsjKS9UoGCDe3I8MXrkB+cdTCGexG+xifKi/ZoxgcJyIRx3dZgdTNiDwmgMsSqpxBuyhBWFMLM0GWWXcK48VCBxOADNgGepTVv28tzaCXYFNJfFpeq+pmveU84m3258JD60fAMyn4pxyokMoWanZ0KRHE+B/TIfRW4X8M+GXr//aAgAR5YVCM/zNhEfojrGMV5eGMzgPPaZLA719Z2sNqvZ/pSGUM+x8jLv4oTrUvmStNhtpicoIMDOwlHalHtxpJ4Cda6U5cggpfQiUppyhSBbhVBvyFLLH7zmUuRckmQdew47W9o2EAIHJ6KNEQ1UcbhkCrpxXkHwYE2SNnXE+We84uLR7D+HJzcIq2QD5akHSvaacOyH5GCEziRvMNNNwtHCfh7m8bUaZmSCCbvfkgpCNM6z5XOP1Zc79tLcMbXIusHTZ+wwMuugn6IW6HVZdED5upbCZTQlt6um9m+u4+zI0= fdesi@fdesi-ws"
+  ];
 in {
   "provider.age".publicKeys = keys;
   "ddns.age".publicKeys = keys;
@@ -23,6 +27,8 @@ in {
   "chatto-admin.age".publicKeys = keys;
   "microbin-admin.age".publicKeys = keys;
   "gpg-key.age".publicKeys = keys;
+  "ssh-keys.age".publicKeys = keys;
+  "age-keys.age".publicKeys = keys;
   "ytdl-bot.age".publicKeys = keys;
   "deemix-arl.age".publicKeys = keys;
   "adguard-admin.age".publicKeys = keys;
@@ -32,4 +38,6 @@ in {
   "grafana-secret-key.age".publicKeys = keys;
   "speedtest-admin.age".publicKeys = keys;
   "nimbo-smtp.age".publicKeys = keys;
+  "ssh-config-personal.age".publicKeys = keys;
+  "ssh-config-work.age".publicKeys = phoenixKeys;
 }

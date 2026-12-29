@@ -7,6 +7,7 @@
     ./neovim.nix
     ./jaro.nix
     ./yazi.nix
+    ./ssh.nix
   ];
   home.packages = with pkgs; [
     home-manager
