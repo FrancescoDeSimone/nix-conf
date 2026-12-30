@@ -35,7 +35,6 @@
       url = "github:nix-community/nix-on-droid/release-24.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nixpkgs-android.url = "github:NixOS/nixpkgs/nixos-24.05";
     # flake-utils: not referenced anywhere in this flake.
     # flake-utils.url = "github:numtide/flake-utils";
 
@@ -334,7 +333,7 @@
 
     # --- Android ---
     nixOnDroidConfigurations.default = inputs.nix-on-droid.lib.nixOnDroidConfiguration {
-      pkgs = import inputs.nixpkgs-android {system = "aarch64-linux";};
+      pkgs = inputs.nixpkgs.legacyPackages.aarch64-linux;
       modules = [./nixos/nix-on-droid.nix];
     };
   };

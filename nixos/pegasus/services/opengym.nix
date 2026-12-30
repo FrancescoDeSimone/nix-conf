@@ -20,6 +20,7 @@
     firstUserAdmin = true;
     passwordLogin = true;
     inviteOnly = true;
+    allowGuest = false;
     adminUids = "RcpaXF01DsbfJSni";
   };
 

@@ -62,6 +62,7 @@ in {
             enabled = true;
             filter = "nginx-botsearch";
             logpath = "/var/log/nginx/error.log";
+            backend = "auto";
             maxretry = 2;
             bantime = "1d";
           };
@@ -84,6 +85,7 @@ in {
             enabled = true;
             filter = "nginx-auth";
             logpath = "/var/log/nginx/access.log";
+            backend = "auto";
             maxretry = 5;
             findtime = "10m";
             bantime = "1h";

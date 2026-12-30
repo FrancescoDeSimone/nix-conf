@@ -26,7 +26,7 @@ in {
         port = config.my.services.headplane.port;
         data_path = headplaneDataPath;
         cookie_secret_path = headplaneCookieSecretPath;
-        cookie_secure = false;
+        cookie_secure = true;
       };
 
       headscale = {

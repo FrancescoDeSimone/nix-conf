@@ -39,6 +39,8 @@
     };
   };
 
+  systemd.services.tdarr-node-config-main.serviceConfig.ProtectHome = "yes";
+
   services.nginx.virtualHosts."tdarr.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
     upstream = "http://127.0.0.1:${toString config.my.services.tdarr.port}/";
     vhostConfig = nginxLib.largeTransferVhostConfig;

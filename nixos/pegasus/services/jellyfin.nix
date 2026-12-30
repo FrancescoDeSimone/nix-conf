@@ -56,7 +56,7 @@ in {
       };
     };
     package = pkgs.unstable.jellyfin.override {
-      jellyfin-web = pkgs.unstable.jellyfin-web.overrideAttrs (_: _: {
+    jellyfin-web = pkgs.unstable.jellyfin-web.overrideAttrs (_: _: {
         installPhase = ''
           runHook preInstall
           sed -i "s#</body>#<!-- JellyClip-Ui:start -->\n<link rel=\"stylesheet\" href=\"configurationpage?name=jellyclip.css\\&v=0.2.0.0\">\n<script src=\"configurationpage?name=jellyclip.js\\&v=0.2.0.0\"></script>\n<!-- JellyClip-Ui:end -->\n</body>#" dist/index.html
@@ -67,6 +67,10 @@ in {
       });
     };
   };
+
+  systemd.services.jellyfin.serviceConfig.ProtectHome = "yes";
+  # ProtectHome hides ~/.aspnet; keep .NET data protection keys under dataDir.
+  systemd.services.jellyfin.environment.HOME = "/data/jellyfin";
 
   services.nginx.virtualHosts = {
     "jellyfin.${nginxLib.domain}" = nginxLib.mkProxyVhost {

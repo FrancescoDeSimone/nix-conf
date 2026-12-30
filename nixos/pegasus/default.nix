@@ -17,10 +17,6 @@
 
   networking.hostName = "pegasus";
 
-  system.autoUpgrade = {
-    enable = true;
-    flake = inputs.self.outPath;
-  };
   security.tpm2.enable = false;
 
   age.identityPaths = ["/home/thinkcentre/.config/age/agenix-pq-identity"];

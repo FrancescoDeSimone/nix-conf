@@ -346,7 +346,7 @@ in {
         }
         {
           job_name = "scrutiny";
-          static_configs = [{targets = ["localhost:${toString config.my.services.scrutiny.exporter}"];}];
+          static_configs = [{targets = ["127.0.0.1:${toString config.my.services.scrutiny.exporter}"];}];
           scrape_interval = "1m";
           scrape_timeout = "30s";
         }

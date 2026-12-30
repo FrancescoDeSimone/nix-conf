@@ -56,8 +56,6 @@ in {
     };
   };
 
-  networking.firewall.allowedTCPPorts = [exporterPort];
-
   services.nginx.virtualHosts."scrutiny.${nginxLib.internalDomain}" = nginxLib.mkTailnetProxyVhost {
     upstream = "http://127.0.0.1:${toString config.my.services.scrutiny.port}/";
     vhostConfig = nginxLib.largeTransferVhostConfig;

@@ -79,7 +79,7 @@ in {
     mutableSettings = true;
 
     settings = {
-      http.address = "0.0.0.0:${toString uiPort}";
+      http.address = "127.0.0.1:${toString uiPort}";
       filters = blocklistFilters;
       dns = {
         ratelimit = 0;
@@ -174,13 +174,14 @@ in {
       allowedUDPPorts = [53];
     };
 
-    # eno1 is the only NIC (uplink included), so scope AdGuard to private source
-    # networks instead of exposing DNS and the admin UI on the WAN side too. The
-    # private ranges also cover Incus/Docker containers and the tailnet, and
-    # private source addresses cannot arrive from the internet (see rpfilter).
+    # eno1 is the only NIC (uplink included), so scope DNS to private source
+    # networks instead of exposing it on the WAN side too. The private ranges
+    # also cover Incus/Docker containers and the tailnet, and private source
+    # addresses cannot arrive from the internet (see rpfilter). The admin UI
+    # listens on loopback and is reached only through the tailnet nginx proxy.
     extraInputRules = ''
-      ip  saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } tcp dport { 53, ${toString uiPort} } accept
-      ip6 saddr fc00::/7 tcp dport { 53, ${toString uiPort} } accept
+      ip  saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } tcp dport 53 accept
+      ip6 saddr fc00::/7 tcp dport 53 accept
       ip  saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } udp dport 53 accept
       ip6 saddr fc00::/7 udp dport 53 accept
     '';

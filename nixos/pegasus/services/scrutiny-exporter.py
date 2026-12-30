@@ -206,8 +206,8 @@ def main():
     args = p.parse_args()
     logging.getLogger().setLevel(getattr(logging, args.log_level))
     REGISTRY.register(ScrutinyCollector(args.api_url, args.timeout, args.cache_duration))
-    logger.info(f"Starting scrutiny-exporter on :{args.port}, API: {args.api_url}")
-    start_http_server(args.port)
+    logger.info(f"Starting scrutiny-exporter on 127.0.0.1:{args.port}, API: {args.api_url}")
+    start_http_server(args.port, addr="127.0.0.1")
     try:
         while True: time.sleep(1)
     except KeyboardInterrupt: pass
