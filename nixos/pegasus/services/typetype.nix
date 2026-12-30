@@ -42,7 +42,13 @@ in {
     "d /var/lib/typetype/token-cache 0777 root root -"
   ];
 
-  systemd.services."container@typetype".serviceConfig.TimeoutStartSec = lib.mkForce "15min";
+  systemd.services."container@typetype".serviceConfig = {
+    TimeoutStartSec = lib.mkForce "15min";
+    # typetype-token's bun/Chromium can ignore SIGTERM; without a cap the whole
+    # container awaited the 90 s default stop timeout and got SIGKILLed (~90 s
+    # TypeType outage on each switch).
+    TimeoutStopSec = lib.mkForce "30s";
+  };
 
   containers.typetype = {
     autoStart = true;
@@ -399,6 +405,9 @@ in {
           StateDirectory = "typetype-token";
           Restart = "always";
           RestartSec = "5";
+          # Bun ignores SIGTERM while Playwright's Chromium is up: give it 5 s
+          # instead of the 90 s unit default before SIGKILL.
+          TimeoutStopSec = "5s";
           NoNewPrivileges = true;
         };
       };
