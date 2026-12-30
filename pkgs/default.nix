@@ -20,6 +20,7 @@
     clipvault = pkgs.callPackage ./clipvault.nix {inherit inputs;};
     jaro = pkgs.callPackage ./jaro.nix {inherit inputs;};
     adguard-exporter = pkgs.callPackage ./adguard-exporter.nix {inherit inputs;};
+    bield = pkgs.callPackage ./bield.nix {};
     # lidarr-youtube-downloader: service removed in f1cb751; input commented out.
     # lidarr-youtube-downloader = pkgs.callPackage ./lidarr-youtube-downloader.nix {inherit inputs;};
     deemix = pkgs.callPackage ./deemix.nix {inherit inputs;};

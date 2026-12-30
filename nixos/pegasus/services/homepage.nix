@@ -75,7 +75,10 @@
         "${displayName}" =
           {
             inherit id;
-            href = "https://${service.host}";
+            href =
+              if service.href != null
+              then service.href
+              else "https://${service.host}";
             inherit (service) description icon;
           }
           // lib.optionalAttrs (widgetConfig != {}) {

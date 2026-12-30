@@ -74,6 +74,7 @@ in {
     git = mkService 3001;
     headscale = mkService 8088;
     headplane = mkService 3080;
+    bield = mkService 4700;
     tailscale-exporter = mkService 9250;
     ollama = mkService 11434;
     _9router = mkService 20128;

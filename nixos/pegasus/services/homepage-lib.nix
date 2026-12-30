@@ -15,6 +15,10 @@
           default = "mdi-application-outline";
         };
         host = lib.mkOption {type = lib.types.str;};
+        href = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+        };
         widget = lib.mkOption {
           type = lib.types.attrs;
           default = {};
